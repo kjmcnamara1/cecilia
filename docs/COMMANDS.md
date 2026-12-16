@@ -311,5 +311,6 @@ Design mode adjusts the page layout by hand (page layout only).
 | `bar-width N\|+N\|-N\|auto` | Width of the bar, in percent. |
 | `bars-per-line N\|+N\|-N\|auto` | Bars on the line. |
 | `beat-nudge N\|+N\|-N\|reset` | Move the beat, in tenths of a space. |
+| `last-line-stretch [on\|off\|toggle]` | Stretch the last line to the right margin. |
 | `line-break` / `line-join` | Break the line after the bar / join it to the next. |
 | `design-reset` | Clear the design overrides. |

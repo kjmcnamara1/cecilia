@@ -113,7 +113,14 @@ key keeps its normal meaning, but `+` / `-` stop being the duration keys here). 
 | `<A-l>` / `<A-h>` | cursor beat right / left (0.2 space) | `:beat-nudge +2` / `-2` |
 | `<A-0>` | cursor beat back in place | `:beat-nudge reset` |
 | `\|` / `_` | new line at the cursor bar / join the cursor bar to the previous line | `:line-break` / `:line-join` |
+| `<A-s>` | stretch the last line to the right margin / back to automatic | `:last-line-stretch` |
 | `<leader>d` | design mode off | `:design off` |
+
+By default a short last line keeps its natural widths and stops short of the right margin.
+`:last-line-stretch on` (`<A-s>`) instead stretches it across the full page width, lining the
+final bar's right edge up with the other lines'; the bars' manual widths (`<` / `=` / `>` and
+dragging a bar line) still trade within the stretched line. Turning it off hands the last line
+back to automatic.
 
 With the mouse (GUI), handles appear over the page: drag a **bar line** left or right to resize
 the two bars beside it (they trade width, the line stays as long as it was); click the **"+" and
@@ -981,5 +988,6 @@ chant keys, and which modern-track keys answer "not in chant").
 | `:bars-per-line N\|+N\|-N\|auto`          | exactly N bars on the cursor's line (squeezed if need be) from the line's first bar on; `auto` hands the line back to the layout |
 | `:line-break` / `:line-join`              | start a new line at the cursor bar / bring the cursor bar back onto the previous line |
 | `:beat-nudge N\|+N\|-N\|reset`            | move the cursor beat sideways (tenths of a staff space; notes, tab, lyrics and marks on the beat move together) |
+| `:last-line-stretch [on\|off\|toggle]`    | stretch the last line across the page to the right margin (the final bar ends where the other lines end), however short it is; manual bar widths still apply within it |
 | `:design-reset`                           | discard every manual adjustment of the score |
 | `:layout [page\|vertical\|horizontal]`     | GUI score layout of the focused pane _(M3)_                                                                                                                                                              |

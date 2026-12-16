@@ -22,6 +22,8 @@ pub enum DesignCmd {
     LineJoin,
     /// Moves the cursor beat sideways, in tenths of a staff space (`None`: back in place).
     BeatNudge(Option<Amount>),
+    /// Stretch the last line to the right margin (`None`: toggle).
+    LastLineStretch(Option<bool>),
     /// Discards every adjustment.
     Reset,
 }
@@ -49,6 +51,16 @@ impl DesignCmd {
             "bar-width" => DesignCmd::BarWidth(amount("N, +N, -N (percent) or auto")?),
             "bars-per-line" => DesignCmd::BarsPerLine(amount("N, +N, -N or auto")?),
             "beat-nudge" => DesignCmd::BeatNudge(amount("N, +N, -N (tenths of a space) or reset")?),
+            "last-line-stretch" => DesignCmd::LastLineStretch(match arg {
+                None | Some("toggle") => None,
+                Some("on" | "true" | "yes") => Some(true),
+                Some("off" | "false" | "no") => Some(false),
+                Some(other) => {
+                    return Err(format!(
+                        "last-line-stretch: expected on, off or toggle, not '{other}'"
+                    ));
+                }
+            }),
             "line-break" => DesignCmd::LineBreak,
             "line-join" => DesignCmd::LineJoin,
             _ => DesignCmd::Reset,
@@ -217,6 +229,14 @@ impl App {
                     tenths as f64 / 10.0
                 )
             }
+            DesignCmd::LastLineStretch(on) => {
+                design.stretch_last_line = on.unwrap_or(!design.stretch_last_line);
+                if design.stretch_last_line {
+                    "last line stretches to the right margin".to_string()
+                } else {
+                    "last line back to automatic".to_string()
+                }
+            }
             DesignCmd::Reset => {
                 design = DesignOverrides::default();
                 "page layout back to automatic".to_string()
@@ -280,6 +300,15 @@ mod tests {
         );
         assert!(Command::parse("bars-per-line").is_err());
         assert!(Command::parse("design maybe").is_err());
+        assert_eq!(
+            Command::parse("last-line-stretch").unwrap(),
+            Command::Design(DesignCmd::LastLineStretch(None))
+        );
+        assert_eq!(
+            Command::parse("last-line-stretch on").unwrap(),
+            Command::Design(DesignCmd::LastLineStretch(Some(true)))
+        );
+        assert!(Command::parse("last-line-stretch maybe").is_err());
     }
 
     #[test]
@@ -314,6 +343,18 @@ mod tests {
         run(&mut app, "line-break");
         run(&mut app, "line-join");
         assert!(design(&app).line_starts.is_empty());
+        // Stretching the last line toggles, and each change is an undo step.
+        run(&mut app, "last-line-stretch");
+        assert!(design(&app).stretch_last_line);
+        run(&mut app, "last-line-stretch off");
+        assert!(!design(&app).stretch_last_line);
+        run(&mut app, "last-line-stretch on");
+        assert!(design(&app).stretch_last_line);
+        app.run(Command::Undo);
+        assert!(!design(&app).stretch_last_line);
+        app.run(Command::Redo);
+        assert!(design(&app).stretch_last_line);
+        run(&mut app, "last-line-stretch off");
         run(&mut app, "design-reset");
         assert!(design(&app).is_empty());
         // The first bar cannot start a line by decree.
@@ -428,6 +469,7 @@ mod tests {
         app.run(Command::BarNext);
         app.run(Command::BarNext);
         run(&mut app, "line-break");
+        run(&mut app, "last-line-stretch on");
         let score = app.buffer().score.clone();
         let bytes = cecilia_formats::native::write_cecilia(&score).unwrap();
         let back = cecilia_formats::native::read_cecilia(&bytes).unwrap();
@@ -480,6 +522,10 @@ mod tests {
         assert_eq!(design(&app).offset(0, 0, 0, 0), 2);
         press(&mut app, "<A-0>");
         assert!(design(&app).beat_offsets.is_empty());
+        press(&mut app, "<A-s>");
+        assert!(design(&app).stretch_last_line);
+        press(&mut app, "<A-s>");
+        assert!(!design(&app).stretch_last_line);
         // Back out of design mode, + / - are the duration keys again.
         run(&mut app, "design off");
         press(&mut app, "-");

@@ -999,6 +999,7 @@ const DEFAULT_DESIGN: &[(&str, &str)] = &[
     ("<A-0>", "beat-nudge reset"),
     ("|", "line-break"),
     ("_", "line-join"),
+    ("<A-s>", "last-line-stretch"),
     ("+", "bars-per-line +1"),
     ("-", "bars-per-line -1"),
     ("<A-=>", "bars-per-line auto"),
