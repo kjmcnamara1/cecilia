@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The install docs mark Homebrew, the Snap Store and Scoop, Winget and Chocolatey as not
+  available yet: the tap, the store name and the published manifests do not exist yet.
+
 ### Fixed
 
 - `mise run bump` also sets the version in the `cecilia-git` AUR PKGBUILD.

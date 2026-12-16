@@ -132,10 +132,10 @@ curl -fsSL https://github.com/kjmcnamara1/cecilia/releases/latest/download/insta
 
 | System  | Alternatives                                                                                     |
 | ------- | ------------------------------------------------------------------------------------------------ |
-| macOS   | `brew install --cask kjmcnamara1/cecilia/cecilia` (the app), or the `.dmg` from the releases     |
-| Linux   | Flatpak bundle, `snap install cecilia`, AppImage, AUR (`cecilia`, `cecilia-bin`), `.deb`, `.rpm` |
+| macOS   | the `.dmg` from the releases (Homebrew not available yet)                                        |
+| Linux   | Flatpak bundle (from the release), AppImage, AUR (`cecilia`, `cecilia-bin`, `cecilia-git`), `.deb`, `.rpm` (Flathub and the Snap Store not available yet) |
 | Nix     | `nix profile add github:kjmcnamara1/cecilia`, or the flake as a NixOS input                      |
-| Windows | `cecilia-win-Setup.exe` (see below), or the release zip                                          |
+| Windows | `cecilia-win-Setup.exe` (see below), or the release zip (Scoop, Winget, Chocolatey not available yet) |
 | any     | `cargo binstall cecilia`, or `cargo install --locked cecilia`                                    |
 
 [docs/INSTALL.md](docs/INSTALL.md) has every command and the details (macOS Gatekeeper, sandboxed
