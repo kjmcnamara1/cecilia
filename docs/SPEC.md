@@ -365,7 +365,8 @@ select, drag pane borders, click tabs, scroll/zoom, context menus that invoke th
 
 - **GUI** (`cecilia-gui`): the complete interface. Score views support three layouts: page, continuous
   horizontal, continuous vertical. The page layout has a design mode (`:design`): bar widths,
-  bars per line and beat positions can be adjusted by hand (keys, commands, dragging handles and
+  bars per line, beat positions and stretching the last line to the right margin
+  (`:last-line-stretch`) can be adjusted by hand (keys, commands, dragging handles and
   clicking line-end "+" / "-" buttons with the mouse) and are stored in the score (`Score.design`, native `.ccc` / `.ccm` format only). Notation uses SMuFL fonts (Bravura, SIL OFL), including the
   plainchant ranges; square notation is set with the Caeciliae chant font (Oblates of St. Joseph,
   SIL OFL 1.1, bundled unmodified; see `crates/cecilia-engrave/fonts/OFL-Caeciliae.txt`).

@@ -1138,7 +1138,9 @@ impl Command {
                 }
             }),
             "design" | "bar-width" | "bars-per-line" | "line-break" | "line-join"
-            | "beat-nudge" | "design-reset" => Design(crate::design::DesignCmd::parse(name, arg)?),
+            | "beat-nudge" | "last-line-stretch" | "design-reset" => {
+                Design(crate::design::DesignCmd::parse(name, arg)?)
+            }
             "volume" => {
                 let a = arg.ok_or("volume: expected SOURCE PERCENT (midi, audio, metronome)")?;
                 let (src, pct) = a.split_once(' ').ok_or("volume: expected SOURCE PERCENT")?;

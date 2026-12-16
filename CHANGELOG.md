@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Page-layout design mode: `:last-line-stretch` (`<A-s>` in design mode) stretches the last
+  line across the page so the final bar's right edge lines up with the right margin, however
+  short the line is (it otherwise keeps its natural widths). Manual bar widths (`<` / `=`
+  / `>`, `:bar-width`) and dragging a bar line still trade width within the stretched line.
+  The setting is stored with the other design adjustments (`.ccc` / `.ccm`) and is an undo step.
+
 ### Changed
 
 - The install docs mark Homebrew, the Snap Store and Scoop, Winget and Chocolatey as not

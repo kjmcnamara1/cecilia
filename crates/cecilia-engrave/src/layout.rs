@@ -1055,7 +1055,9 @@ fn run_part(ctxs: &[Ctx]) -> Layout {
     for sys in &systems {
         let natural: f64 = sys.iter().map(|&i| plans[i].natural).sum();
         let last = std::ptr::eq(sys, systems.last().unwrap());
-        let stretched = main.o.mode != Mode::Horizontal && !(last && natural < avail * 0.75);
+        let stretch_last = design.is_some_and(|d| d.stretch_last_line);
+        let stretched = main.o.mode != Mode::Horizontal
+            && (!(last && natural < avail * 0.75) || (last && stretch_last));
         stretched_systems.push(stretched);
         let weights: Vec<u32> = sys.iter().map(|&i| weight(i)).collect();
         let naturals: Vec<f64> = sys.iter().map(|&i| plans[i].natural).collect();
@@ -6754,6 +6756,53 @@ mod tests {
         let a = engrave(&score, 0, &vertical);
         score.design.set_width(0, AUTO_WIDTH);
         assert_eq!(a.bars, engrave(&score, 0, &vertical).bars);
+    }
+
+    #[test]
+    fn the_last_line_can_stretch_to_the_right_margin() {
+        let mut score = design_score(2);
+        let width = |l: &Layout, b: usize| l.bars[b].2 - l.bars[b].1;
+        let auto = engrave(&score, 0, &Options::default());
+        // A short last line keeps its natural widths and stops short of the margin.
+        assert!(!auto.systems[0].stretched);
+        let full = engrave(&design_score(8), 0, &Options::default()).systems[0].x1;
+        assert!(auto.systems[0].x1 < full - 1.0);
+        // On: the final bar's right edge lines up with a full line's.
+        score.design.stretch_last_line = true;
+        let stretched = engrave(&score, 0, &Options::default());
+        assert!(stretched.systems[0].stretched);
+        assert!((stretched.systems[0].x1 - full).abs() < 1e-6);
+        assert_eq!(rows(&stretched), rows(&auto));
+        // Manual widths still trade within the stretched line, end unchanged.
+        score.design.set_width(0, 2000);
+        let wide = engrave(&score, 0, &Options::default());
+        assert!(width(&wide, 0) > width(&stretched, 0) * 1.2);
+        assert!(width(&wide, 1) < width(&stretched, 1));
+        assert!((wide.systems[0].x1 - full).abs() < 1e-6);
+        score.design.set_width(0, AUTO_WIDTH);
+        // And so does dragging an internal bar line of the last line.
+        let sys = stretched.systems[0].clone();
+        let widths: Vec<f64> = sys.range().map(|b| width(&stretched, b)).collect();
+        let natural: Vec<f64> = sys.range().map(|b| stretched.natural[b]).collect();
+        let w = sys.drag_barline(&widths, &natural, 0, 20.0).unwrap();
+        for (i, &weight) in w.iter().enumerate() {
+            score.design.set_width(sys.first_bar + i, weight);
+        }
+        let dragged = engrave(&score, 0, &Options::default());
+        assert!((width(&dragged, 0) - widths[0] - 20.0).abs() < 1.0);
+        assert!((width(&dragged, 1) - widths[1] + 20.0).abs() < 1.0);
+        assert!((dragged.systems[0].x1 - full).abs() < 1e-6);
+        // Off again, and the vertical layout never follows the flag.
+        score.design = Default::default();
+        assert_eq!(engrave(&score, 0, &Options::default()).bars, auto.bars);
+        score.design.stretch_last_line = true;
+        let vertical = Options {
+            mode: Mode::Vertical { width: 595.0 },
+            ..Options::default()
+        };
+        let v = engrave(&score, 0, &vertical);
+        score.design.stretch_last_line = false;
+        assert_eq!(v.bars, engrave(&score, 0, &vertical).bars);
     }
 
     #[test]

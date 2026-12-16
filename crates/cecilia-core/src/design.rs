@@ -37,6 +37,10 @@ pub struct LineStart {
     pub count: Option<u32>,
 }
 
+fn is_false(b: &bool) -> bool {
+    !*b
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct DesignOverrides {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -46,11 +50,17 @@ pub struct DesignOverrides {
     /// Sorted by bar.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub line_starts: Vec<LineStart>,
+    /// Stretch the last line to the right margin, however short it is.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub stretch_last_line: bool,
 }
 
 impl DesignOverrides {
     pub fn is_empty(&self) -> bool {
-        self.bar_widths.is_empty() && self.beat_offsets.is_empty() && self.line_starts.is_empty()
+        self.bar_widths.is_empty()
+            && self.beat_offsets.is_empty()
+            && self.line_starts.is_empty()
+            && !self.stretch_last_line
     }
 
     /// The bar's width weight in permille.
@@ -189,6 +199,10 @@ mod tests {
         o.set_line_start(4, None);
         o.set_width(1, AUTO_WIDTH);
         assert!(o.is_empty());
+        o.stretch_last_line = true;
+        assert!(!o.is_empty());
+        o.stretch_last_line = false;
+        assert!(o.is_empty());
     }
 
     #[test]
@@ -223,6 +237,7 @@ mod tests {
         o.set_offset(0, 1, 0, 2, -3);
         o.set_width(2, 1300);
         o.set_line_start(3, Some(Some(2)));
+        o.stretch_last_line = true;
         let json = serde_json::to_string(&o).unwrap();
         assert_eq!(serde_json::from_str::<DesignOverrides>(&json).unwrap(), o);
         let empty: DesignOverrides = serde_json::from_str("{}").unwrap();

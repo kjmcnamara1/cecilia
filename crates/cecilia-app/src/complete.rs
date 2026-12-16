@@ -173,6 +173,7 @@ pub const COMMAND_SCOPES: &[(&str, Scope)] = &[
     ("line-break", B),
     ("line-join", B),
     ("beat-nudge", B),
+    ("last-line-stretch", B),
     ("design-reset", B),
     ("tuner", B),
     ("soundfont-install", B),
@@ -465,7 +466,7 @@ fn values(command: &str) -> Option<&'static [&'static str]> {
         ],
         "tracks" | "toolbar" | "palette" | "fretboard" | "piano" | "tuner" => &["off", "on"],
         "track-color" => &["off"],
-        "design" => &["off", "on", "toggle"],
+        "design" | "last-line-stretch" => &["off", "on", "toggle"],
         "bar-width" | "bars-per-line" => &["auto"],
         "beat-nudge" => &["reset"],
         "waveform" => &["off", "on", "toggle"],
@@ -1581,6 +1582,9 @@ pub fn describe(command: &str) -> Option<&'static str> {
         "line-join" => "Bring the cursor bar back onto the previous line in the page layout",
         "beat-nudge" => {
             "Move the cursor beat sideways in the page layout (tenths of a space, or reset)"
+        }
+        "last-line-stretch" => {
+            "Stretch the last line to the right margin in the page layout (on, off or toggle)"
         }
         "design-reset" => "Discard every manual page-layout adjustment",
         "wq" | "x" | "write-quit" => "Write every changed file and quit",
