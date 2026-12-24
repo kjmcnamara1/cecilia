@@ -150,6 +150,8 @@ struct Gui {
     /// The tracks panel was peeking when last drawn (redraw once it hides).
     last_config_check: Instant,
     error: Option<anyhow::Error>,
+    #[cfg(target_arch = "wasm32")]
+    downloaded: bool,
 }
 
 /// `CECILIA_CPU=1` runs vello's shader stages on the CPU instead of the GPU's compute shaders,
@@ -584,6 +586,8 @@ pub fn run(app: App) -> Result<()> {
         pointer: draw::Pointer::Default,
         last_config_check: Instant::now(),
         error: None,
+        #[cfg(target_arch = "wasm32")]
+        downloaded: false,
     };
     // The browser's loop is not ours to block: the app runs in its callbacks, the call returns.
     #[cfg(target_arch = "wasm32")]
@@ -717,14 +721,32 @@ impl Gui {
     }
 
     fn after_input(&mut self) {
-        for effect in self.app.take_effects() {
-            #[cfg(target_arch = "wasm32")]
-            if matches!(effect, cecilia_app::Effect::OpenDialog { .. }) {
-                web::pick_files();
-                continue;
+        loop {
+            let effects = self.app.take_effects();
+            if effects.is_empty() {
+                break;
             }
-            if let Some(effect) = cecilia_app::dialog::apply(&mut self.app, effect) {
-                self.playback.apply(&mut self.app, effect);
+            for effect in effects {
+                #[cfg(target_arch = "wasm32")]
+                match effect {
+                    cecilia_app::Effect::OpenDialog { .. } => {
+                        web::pick_files();
+                        continue;
+                    }
+                    cecilia_app::Effect::SaveDialog { name, .. } => {
+                        self.app.save_as(std::path::PathBuf::from(name));
+                        continue;
+                    }
+                    cecilia_app::Effect::Download { name, bytes } => {
+                        web::download_file(&name, &bytes);
+                        self.downloaded = true;
+                        continue;
+                    }
+                    _ => {}
+                }
+                if let Some(effect) = cecilia_app::dialog::apply(&mut self.app, effect) {
+                    self.playback.apply(&mut self.app, effect);
+                }
             }
         }
         self.request_redraw();
@@ -954,7 +976,7 @@ impl ApplicationHandler for Gui {
         if self.app.quit {
             // A page cannot close itself: quitting starts over instead of leaving a dead canvas.
             #[cfg(target_arch = "wasm32")]
-            web::restart();
+            web::restart(if self.downloaded { 500 } else { 0 });
             event_loop.exit();
         }
     }

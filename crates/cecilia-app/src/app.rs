@@ -427,6 +427,43 @@ pub fn native_extension(score: &Score) -> &'static str {
     if score.is_chant() { "ccc" } else { "ccm" }
 }
 
+/// Warning suffix appended to save confirmations when `ext` cannot preserve everything in `score`.
+fn write_loss_warnings(score: &Score, ext: &str) -> String {
+    let lost = cecilia_formats::voices_lost(score, ext);
+    let rows_lost = cecilia_formats::lyric_rows_lost(score, ext);
+    let audio_lost = cecilia_formats::audio_lost(score, ext);
+    let ts_lost = cecilia_formats::time_signatures_lost(score, ext);
+    let native = native_extension(score);
+    let mut note = if lost > 0 {
+        format!(
+            " (warning: {lost} voice bar{} beyond what .{ext} stores left out)",
+            if lost == 1 { "" } else { "s" }
+        )
+    } else {
+        String::new()
+    };
+    if rows_lost > 0 {
+        note.push_str(&format!(
+            " (warning: {rows_lost} verse row{} beyond the five lyric lines .{ext} stores left out)",
+            if rows_lost == 1 { "" } else { "s" }
+        ));
+    }
+    if ts_lost > 0 {
+        note.push_str(&format!(
+            " (warning: {ts_lost} time signature{} .{ext} cannot store written with the \
+             denominator rounded down to a power of two)",
+            if ts_lost == 1 { "" } else { "s" }
+        ));
+    }
+    if audio_lost {
+        note.push_str(&format!(
+            " (warning: the audio and its sync are not saved in .{ext}; save as \
+             .{native} to keep them)"
+        ));
+    }
+    note
+}
+
 /// File type of a buffer, for its bufferline icon.
 pub fn file_kind(path: Option<&Path>) -> &'static str {
     let ext = path
@@ -527,6 +564,11 @@ pub enum Effect {
     SaveDialog {
         dir: Option<PathBuf>,
         name: String,
+    },
+    /// Download a serialized score in the browser (where there is no local filesystem).
+    Download {
+        name: String,
+        bytes: Vec<u8>,
     },
     /// Start (true) or stop listening for the tuner.
     Tuner(bool),
@@ -3230,33 +3272,41 @@ impl App {
             }
         };
         // Guitar Pro keeps the backing track inside the file: embed an attached recording.
+        #[cfg(not(target_arch = "wasm32"))]
         let mut embedded;
+        #[cfg(not(target_arch = "wasm32"))]
         let mut score = &buffer.score;
-        let is_gp = target
-            .extension()
-            .is_some_and(|e| e.eq_ignore_ascii_case("gp"));
-        if let Some(audio) = score
-            .audio
-            .as_ref()
-            .filter(|a| is_gp && a.embedded.is_none())
-            && let Some(file) = audio.file.as_deref()
+        #[cfg(target_arch = "wasm32")]
+        let score = &buffer.score;
+        #[cfg(not(target_arch = "wasm32"))]
         {
-            let Some(file) = crate::playalong::score_audio_path(buffer.path.as_deref(), file)
-            else {
-                self.error(format!(
-                    "audio file {file} is outside the score's folder; not embedded"
-                ));
-                return false;
-            };
-            match std::fs::read(&file) {
-                Ok(bytes) => {
-                    embedded = score.clone();
-                    embedded.audio.as_mut().unwrap().embedded = Some(std::sync::Arc::new(bytes));
-                    score = &embedded;
-                }
-                Err(e) => {
-                    self.error(format!("{}: {e}", file.display()));
+            let is_gp = target
+                .extension()
+                .is_some_and(|e| e.eq_ignore_ascii_case("gp"));
+            if let Some(audio) = score
+                .audio
+                .as_ref()
+                .filter(|a| is_gp && a.embedded.is_none())
+                && let Some(file) = audio.file.as_deref()
+            {
+                let Some(file) = crate::playalong::score_audio_path(buffer.path.as_deref(), file)
+                else {
+                    self.error(format!(
+                        "audio file {file} is outside the score's folder; not embedded"
+                    ));
                     return false;
+                };
+                match std::fs::read(&file) {
+                    Ok(bytes) => {
+                        embedded = score.clone();
+                        embedded.audio.as_mut().unwrap().embedded =
+                            Some(std::sync::Arc::new(bytes));
+                        score = &embedded;
+                    }
+                    Err(e) => {
+                        self.error(format!("{}: {e}", file.display()));
+                        return false;
+                    }
                 }
             }
         }
@@ -3265,58 +3315,49 @@ impl App {
             .and_then(|e| e.to_str())
             .unwrap_or_default()
             .to_string();
-        let lost = cecilia_formats::voices_lost(score, &ext);
-        let rows_lost = cecilia_formats::lyric_rows_lost(score, &ext);
-        let audio_lost = cecilia_formats::audio_lost(score, &ext);
-        let ts_lost = cecilia_formats::time_signatures_lost(score, &ext);
-        let native = native_extension(score);
-        match cecilia_formats::write_file(score, &target) {
-            Ok(()) => {
-                let size = std::fs::metadata(&target).map(|m| m.len()).unwrap_or(0);
-                if buffer.path.as_deref() == Some(target.as_path()) {
-                    self.buffers[index].disk = file_stamp(&target);
-                    self.buffers[index].modified = false;
-                    self.buffers[index].history.mark_saved();
-                    self.swap_release(index);
-                }
-                let mut note = if lost > 0 {
-                    format!(
-                        " (warning: {lost} voice bar{} beyond what .{ext} stores left out)",
-                        if lost == 1 { "" } else { "s" }
-                    )
-                } else {
-                    String::new()
-                };
-                if rows_lost > 0 {
-                    note.push_str(&format!(
-                        " (warning: {rows_lost} verse row{} beyond the five lyric lines .{ext} stores left out)",
-                        if rows_lost == 1 { "" } else { "s" }
-                    ));
-                }
-                if ts_lost > 0 {
-                    note.push_str(&format!(
-                        " (warning: {ts_lost} time signature{} .{ext} cannot store written with the \
-                         denominator rounded down to a power of two)",
-                        if ts_lost == 1 { "" } else { "s" }
-                    ));
-                }
-                if audio_lost {
-                    note.push_str(&format!(
-                        " (warning: the audio and its sync are not saved in .{ext}; save as \
-                         .{native} to keep them)"
-                    ));
-                }
-                self.info(format!(
-                    "\"{}\" written, {size} bytes{note}",
-                    target.display()
-                ));
-                true
-            }
+        let note = write_loss_warnings(score, &ext);
+        let bytes = match cecilia_formats::write_bytes(score, &ext) {
+            Ok(bytes) => bytes,
             Err(e) => {
                 self.error(format!("{}: {e}", target.display()));
-                false
+                return false;
             }
+        };
+        let size = bytes.len();
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            if let Err(e) = cecilia_formats::write_atomic(&target, &bytes) {
+                self.error(format!("{}: {e}", target.display()));
+                return false;
+            }
+            if buffer.path.as_deref() == Some(target.as_path()) {
+                self.buffers[index].disk = file_stamp(&target);
+                self.buffers[index].modified = false;
+                self.buffers[index].history.mark_saved();
+                self.swap_release(index);
+            }
+            self.info(format!(
+                "\"{}\" written, {size} bytes{note}",
+                target.display()
+            ));
         }
+        #[cfg(target_arch = "wasm32")]
+        {
+            let file_name = target.file_name().map_or_else(
+                || target.display().to_string(),
+                |n| n.to_string_lossy().into_owned(),
+            );
+            if buffer.path.as_deref() == Some(target.as_path()) {
+                self.buffers[index].modified = false;
+                self.buffers[index].history.mark_saved();
+            }
+            self.effects.push(Effect::Download {
+                name: file_name.clone(),
+                bytes,
+            });
+            self.info(format!("\"{file_name}\" downloaded, {size} bytes{note}"));
+        }
+        true
     }
 
     /// Puts a pane's cursor back in range after a frontend set its fields directly (a click).

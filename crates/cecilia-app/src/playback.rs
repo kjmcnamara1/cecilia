@@ -414,7 +414,7 @@ impl Playback {
             }
             Effect::PlaybackSettings => self.push_settings(app),
             // Handled by the frontend (see `dialog::apply`).
-            Effect::OpenDialog { .. } | Effect::SaveDialog { .. } => {}
+            Effect::OpenDialog { .. } | Effect::SaveDialog { .. } | Effect::Download { .. } => {}
             Effect::SyncTap => self.sync_tap(app),
             Effect::SyncDetect => self.sync_detect(app),
             Effect::SyncHere => self.sync_here(app),
