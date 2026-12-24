@@ -527,3 +527,15 @@ html[data-os="windows"] .cc-system--windows h2::after {
   text-align: right;
   color: var(--md-default-fg-color--light);
 }
+
+/* ---------- Try it page ---------- */
+
+/* The app, embedded. Shorter than the window, so the page can still be scrolled beside it. */
+.cc-app {
+  display: block;
+  width: 100%;
+  height: 78vh;
+  min-height: 26rem;
+  border: 1px solid var(--cc-rule);
+  border-radius: 0.4rem;
+}

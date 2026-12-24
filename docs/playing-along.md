@@ -1,61 +1,63 @@
 # Playing along
 
-cecilia can play a score together with the real recording, so you can practise against the band
-rather than a MIDI rendering. You sync the recording to the score once, then loop, slow down and
-transpose it as you practise.
+cecilia can play a score alongside a real audio recording so you can practice with the track instead
+of MIDI alone. Sync the recording once, then loop passages, slow down, or transpose while keeping
+both in lockstep.
 
 ![The waveform strip under a score, with sync points](assets/site/play-along.png)
 
 ## 1. Attach a recording
 
-Open the score, then attach an mp3, m4a/aac, flac, ogg or wav file:
+Open a score and attach an MP3, M4A/AAC, FLAC, OGG, or WAV file:
 
 ```text
 :audio recording.mp3
 ```
 
-With no file name, cecilia picks the best match next to the score or in an `mp3/` or `audio/`
-folder beside it. Guitar Pro 7 and 8 files that carry their own recording use it straight away.
+If you omit the filename, cecilia picks the closest name match beside the score or in an adjacent
+`mp3/` or `audio/` directory. Guitar Pro 7 and 8 files with embedded audio load their recording
+automatically.
 
 ## 2. Sync it to the score
 
-The recording has to know where each bar starts. Press `S` to enter **Sync mode** (or run
-`:sync`). The waveform opens under the score with the sync points marked.
+To keep playback aligned, cecilia needs to know where each bar starts in the recording. Press `S`
+(or run `:sync`) to enter **Sync mode**, which opens the waveform pane with sync markers.
 
-- **Tap it in:** press `Space` to play, and `Enter` on each beat as you hear it. The cursor moves
-  on after each tap. `u` takes the last tap back.
-- **Let cecilia find the beats:** tap the first downbeat, then run `:sync-detect`. It fills in the
-  rest by beat detection, which you can correct by hand.
-- **Fine-tune:** `[` `]` move the sync point under the cursor by 10 ms, `{` `}` by 50 ms.
+- **Tap beats in:** press `Space` to play and `Enter` on each beat as you hear it. The cursor
+  advances after each tap; press `u` to undo the last tap.
+- **Auto-detect beats:** tap the first downbeat, then run `:sync-detect` to fill in the rest with
+  beat detection. You can adjust any point afterward.
+- **Fine-tune:** press `[` or `]` to nudge the current sync point by 10 ms, or `{` and `}` for
+  50 ms.
 
-Press `Esc` to leave Sync mode. Sync points are saved with the score (`.ccc` / `.ccm` files keep
-them per beat; Guitar Pro files keep one per bar).
+Press `Esc` to exit Sync mode. Sync points are saved with the score (per beat in `.ccc` / `.ccm`,
+and per bar in Guitar Pro files).
 
-## 3. Practise
+## 3. Practice controls
 
-| keys / command              | what it does                                                    |
-| --------------------------- | --------------------------------------------------------------- |
-| `Space Space`               | play / pause                                                    |
-| `Space l`                   | loop the selected bars (or the cursor's bar); again to stop     |
-| `:loop 9 16`                | loop bars 9 to 16                                               |
-| `Space -` / `Space =`       | speed down / up by 5%, without changing the pitch               |
-| `:trainer 60 100 5`         | start at 60% and get 5% faster each loop, up to 100%            |
-| `:pitch -2`                 | shift the recording down two semitones, keeping the tempo       |
-| `Space a`                   | play the recording and the MIDI, the recording only, or the MIDI only |
-| `Space m`, `Space c`        | metronome, count-in                                             |
-| `:volume audio 80`          | set the level of the recording (also `midi`, `metronome`, `master`) |
+| Keys / command        | Action                                                             |
+| --------------------- | ------------------------------------------------------------------ |
+| `Space Space`         | Play / pause                                                       |
+| `Space l`             | Toggle loop on the selected bars (or the current bar)              |
+| `:loop 9 16`          | Loop bars 9 through 16                                             |
+| `Space -` / `Space =` | Decrease / increase speed by 5% without changing pitch             |
+| `:trainer 60 100 5`   | Speed trainer: start at 60%, increase by 5% each loop up to 100%   |
+| `:pitch -2`           | Shift the recording down two semitones without changing tempo      |
+| `Space a`             | Cycle mix: recording + MIDI, recording only, or MIDI only          |
+| `Space m`, `Space c`  | Toggle metronome or count-in                                       |
+| `:volume audio 80`    | Set recording volume (also `midi`, `metronome`, `master`)          |
 
-The [tracks panel](keymap.md) (`Space T`) has a row for the recording, with its own volume, mute and
-solo, so you can drop out the MIDI guitar and play that part yourself.
+The [tracks panel](keymap.md) (`Space T`) includes a row for the recording with its own volume,
+mute, and solo controls, so you can mute the MIDI part you are playing while keeping the rest.
 
 ## Chant recordings
 
-Chant is synced syllable by syllable rather than by beats. `:sync-detect` on a chant follows the
-pitches sung in the recording. See [Chant](CHANT.md).
+Chant scores sync by syllable (or note) rather than by beat. Running `:sync-detect` on a chant
+aligns the chant's notes to the sung pitches in the recording. See the [Chant guide](CHANT.md).
 
-## Rendering to audio
+## Exporting mixed audio
 
-To export the score mixed with its recording:
+To render the score mixed with its attached recording:
 
 ```sh
 cecilia convert song.gp song.flac

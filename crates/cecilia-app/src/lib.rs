@@ -60,3 +60,13 @@ pub use config::{Config, Mode, home_dir};
 pub use editor::Clip;
 pub use keys::{Key, KeyCode};
 pub use swap::default_swap_dir;
+
+/// Runs `job` (which reports through a channel) on a thread of its own; the browser has no
+/// threads, so there it runs now and the page waits for it.
+pub(crate) fn background(job: impl FnOnce() + Send + 'static) {
+    if cfg!(target_arch = "wasm32") {
+        job();
+    } else {
+        std::thread::spawn(job);
+    }
+}

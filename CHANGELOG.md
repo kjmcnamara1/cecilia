@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- cecilia runs in the browser (WebAssembly): the window frontend on a page's canvas, in the
+  website's "Try it" tab and full size at `/app/`. Drop a score on the page, press `o`, or add
+  `?file=URL`; saving (`:w`, `:save-as`, Save button) downloads the file. Limits: CPU rendering,
+  no soundfont download, no local config/workspace storage, no tuner, and a speed change shifts the
+  pitch. `mise run web` builds it (`crates/cecilia-web`).
 - Page-layout design mode: `:last-line-stretch` (`<A-s>` in design mode) stretches the last
   line across the page so the final bar's right edge lines up with the right margin, however
   short the line is (it otherwise keeps its natural widths). Manual bar widths (`<` / `=`
@@ -17,6 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The CPU renderer finds what changed between frames from the shapes' control points instead of
+  solving every curve of the score.
 - The install docs mark Homebrew, the Snap Store and Scoop, Winget and Chocolatey as not
   available yet: the tap, the store name and the published manifests do not exist yet.
 

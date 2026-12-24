@@ -3,6 +3,7 @@
 use cecilia_app::{Key, KeyCode};
 use winit::event::KeyEvent;
 use winit::keyboard::{Key as WKey, ModifiersState, NamedKey};
+#[cfg(not(target_arch = "wasm32"))]
 use winit::platform::modifier_supplement::KeyEventExtModifierSupplement;
 
 pub fn convert(event: &KeyEvent, mods: ModifiersState) -> Option<Key> {
@@ -41,10 +42,7 @@ pub fn convert(event: &KeyEvent, mods: ModifiersState) -> Option<Key> {
             // With Ctrl/Alt/Super held, use the unmodified character (Ctrl-W gives 'w', not a
             // control code; Ctrl-Shift-Q gives 'q' with the shift flag set).
             if mods.control_key() || mods.alt_key() || mods.super_key() {
-                let base = match event.key_without_modifiers() {
-                    WKey::Character(base) => base.chars().next()?,
-                    _ => produced,
-                };
+                let base = base_char(event, produced)?;
                 if is_altgr_text(cfg!(windows), mods, produced, base) {
                     // Windows reports AltGr as Ctrl+Alt: the character it typed is the key.
                     return Some(with_modifiers(
@@ -60,6 +58,22 @@ pub fn convert(event: &KeyEvent, mods: ModifiersState) -> Option<Key> {
         _ => return None,
     };
     Some(with_modifiers(code, mods))
+}
+
+/// The character of the key itself, without the modifiers held.
+#[cfg(not(target_arch = "wasm32"))]
+fn base_char(event: &KeyEvent, produced: char) -> Option<char> {
+    match event.key_without_modifiers() {
+        WKey::Character(base) => base.chars().next(),
+        _ => Some(produced),
+    }
+}
+
+/// The browser already reports the key's character with Ctrl or Alt held (winit has no
+/// `key_without_modifiers` there).
+#[cfg(target_arch = "wasm32")]
+fn base_char(_: &KeyEvent, produced: char) -> Option<char> {
+    Some(produced)
 }
 
 /// Whether a key press is AltGr typing a character (Windows reports AltGr as Ctrl+Alt held

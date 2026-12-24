@@ -546,7 +546,7 @@ fn note_at(c: &[char], start: usize) -> (ChantNote, usize) {
     let mut note = ChantNote::new(letter_position(letter).unwrap_or(0));
     note.inclinatum = letter.is_ascii_uppercase();
     let mut i = start + 1;
-    if note.inclinatum && matches!(at(i), '0' | '1' | '2') {
+    if note.inclinatum && matches!(at(i), '0'..='2') {
         note.mods.push(at(i).to_string());
         i += 1;
     }

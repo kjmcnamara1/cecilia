@@ -13,7 +13,7 @@ categories.workspace = true
 
 [dependencies]
 cecilia-core.workspace = true
-cecilia-app = { workspace = true, features = ["dialog"] }
+cecilia-app.workspace = true
 cecilia-audio.workspace = true
 cecilia-engrave.workspace = true
 anyhow.workspace = true
@@ -23,5 +23,20 @@ resvg = { version = "0.45", default-features = false }
 winit = "0.30"
 softbuffer = "0.4"
 pollster = "0.4"
+web-time = "1"
 tiny-skia = "0.11"
 ttf-parser = "0.25"
+
+# The system file picker (rfd) is for desktops; the browser build opens files through the page.
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+cecilia-app = { workspace = true, features = ["dialog"] }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+js-sys = "0.3"
+web-sys = { version = "0.3", features = [
+    "Blob", "BlobPropertyBag", "CanvasRenderingContext2d", "Document", "Element", "Event", "EventTarget",
+    "File", "FileList", "HtmlAnchorElement", "HtmlCanvasElement", "HtmlElement", "HtmlInputElement",
+    "ImageData", "Location", "Node", "Url", "Window",
+] }

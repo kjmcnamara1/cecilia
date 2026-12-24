@@ -13,15 +13,15 @@ hide:
 </p>
 
 <div class="cc-quick">
-  <p>The quickest way on Linux and macOS picks the right build, checks it and installs it without root:</p>
+  <p>On Linux and macOS, the install script downloads the right build, checks its SHA-256 sum, and installs without root:</p>
 </div>
 
 ```sh
 curl -fsSL https://github.com/kjmcnamara1/cecilia/releases/latest/download/install.sh | sh
 ```
 
-cecilia is free and open source. The builds are not signed, so macOS and Windows warn the first
-time you open them: [Install](INSTALL.md) explains what to do.
+Release binaries are unsigned, so macOS Gatekeeper and Windows SmartScreen will show a warning on
+first launch. See [Install](INSTALL.md) for how to allow them.
 
 <div class="cc-systems" markdown>
 
@@ -31,17 +31,17 @@ time you open them: [Install](INSTALL.md) explains what to do.
 
 <table class="cc-files">
   <tbody>
-    <tr data-asset-row><td><a data-asset="appimage" href="https://github.com/kjmcnamara1/cecilia/releases/latest">AppImage</a></td><td>Runs on any distribution: make it executable and run it.</td><td data-asset-size="appimage"></td></tr>
+    <tr data-asset-row><td><a data-asset="appimage" href="https://github.com/kjmcnamara1/cecilia/releases/latest">AppImage</a></td><td>Self-contained x86_64 binary: mark executable and run.</td><td data-asset-size="appimage"></td></tr>
     <tr data-asset-row><td><a data-asset="deb" href="https://github.com/kjmcnamara1/cecilia/releases/latest">.deb</a></td><td>Debian, Ubuntu, Mint: <code>sudo apt install ./cecilia-editor_*.deb</code></td><td data-asset-size="deb"></td></tr>
     <tr data-asset-row><td><a data-asset="rpm" href="https://github.com/kjmcnamara1/cecilia/releases/latest">.rpm</a></td><td>Fedora, openSUSE: <code>sudo dnf install ./cecilia-editor-*.rpm</code></td><td data-asset-size="rpm"></td></tr>
     <tr data-asset-row><td><a data-asset="flatpak" href="https://github.com/kjmcnamara1/cecilia/releases/latest">Flatpak</a></td><td><code>flatpak install --user cecilia-*.flatpak</code></td><td data-asset-size="flatpak"></td></tr>
-    <tr data-asset-row><td><a data-asset="linux-tar" href="https://github.com/kjmcnamara1/cecilia/releases/latest">.tar.gz</a></td><td>The plain binary, x86_64.</td><td data-asset-size="linux-tar"></td></tr>
+    <tr data-asset-row><td><a data-asset="linux-tar" href="https://github.com/kjmcnamara1/cecilia/releases/latest">.tar.gz</a></td><td>Plain x86_64 binary archive.</td><td data-asset-size="linux-tar"></td></tr>
   </tbody>
 </table>
 
 | Package manager | Command |
 | --------------- | ------- |
-| Arch (AUR)      | `yay -S cecilia-bin` (or `cecilia` to build it) |
+| Arch (AUR)      | `yay -S cecilia-bin` (or `cecilia` to build from source) |
 | Nix             | `nix profile add github:kjmcnamara1/cecilia` |
 
 </section>
@@ -52,14 +52,14 @@ time you open them: [Install](INSTALL.md) explains what to do.
 
 <table class="cc-files">
   <tbody>
-    <tr data-asset-row><td><a data-asset="dmg" href="https://github.com/kjmcnamara1/cecilia/releases/latest">Disk image (.dmg)</a></td><td>For Apple silicon and Intel Macs: drag cecilia to Applications.</td><td data-asset-size="dmg"></td></tr>
-    <tr data-asset-row><td><a data-asset="mac-arm-tar" href="https://github.com/kjmcnamara1/cecilia/releases/latest">.tar.gz, Apple silicon</a></td><td>The command-line binary only.</td><td data-asset-size="mac-arm-tar"></td></tr>
-    <tr data-asset-row><td><a data-asset="mac-x64-tar" href="https://github.com/kjmcnamara1/cecilia/releases/latest">.tar.gz, Intel</a></td><td>The command-line binary only.</td><td data-asset-size="mac-x64-tar"></td></tr>
+    <tr data-asset-row><td><a data-asset="dmg" href="https://github.com/kjmcnamara1/cecilia/releases/latest">Disk image (.dmg)</a></td><td>Universal build (Apple silicon and Intel): drag Cecilia to Applications.</td><td data-asset-size="dmg"></td></tr>
+    <tr data-asset-row><td><a data-asset="mac-arm-tar" href="https://github.com/kjmcnamara1/cecilia/releases/latest">.tar.gz (Apple silicon)</a></td><td>Command-line binary only.</td><td data-asset-size="mac-arm-tar"></td></tr>
+    <tr data-asset-row><td><a data-asset="mac-x64-tar" href="https://github.com/kjmcnamara1/cecilia/releases/latest">.tar.gz (Intel)</a></td><td>Command-line binary only.</td><td data-asset-size="mac-x64-tar"></td></tr>
   </tbody>
 </table>
 
-The install script above installs `Cecilia.app` into `~/Applications` and a `cecilia` command, with
-no Gatekeeper prompt.
+The install script above puts `Cecilia.app` in `~/Applications` and links `cecilia` onto your
+`PATH`, avoiding the Gatekeeper warning.
 
 </section>
 
@@ -69,28 +69,28 @@ no Gatekeeper prompt.
 
 <table class="cc-files">
   <tbody>
-    <tr data-asset-row><td><a data-asset="win-setup" href="https://github.com/kjmcnamara1/cecilia/releases/latest">Installer (.exe)</a></td><td>Installs cecilia for your user and keeps it up to date.</td><td data-asset-size="win-setup"></td></tr>
-    <tr data-asset-row><td><a data-asset="win-zip" href="https://github.com/kjmcnamara1/cecilia/releases/latest">.zip</a></td><td>Unzip and run <code>cecilia.exe --gui</code>.</td><td data-asset-size="win-zip"></td></tr>
+    <tr data-asset-row><td><a data-asset="win-setup" href="https://github.com/kjmcnamara1/cecilia/releases/latest">Installer (.exe)</a></td><td>Per-user installer with automatic updates.</td><td data-asset-size="win-setup"></td></tr>
+    <tr data-asset-row><td><a data-asset="win-zip" href="https://github.com/kjmcnamara1/cecilia/releases/latest">.zip</a></td><td>Portable archive: unzip and run <code>cecilia.exe --gui</code>.</td><td data-asset-size="win-zip"></td></tr>
   </tbody>
 </table>
 
-Use Windows Terminal for the terminal interface.
+Use Windows Terminal for the terminal UI.
 
 </section>
 
 </div>
 
-## Any system with Rust
+## Cargo (any platform)
 
 ```sh
-cargo binstall cecilia           # a release binary
+cargo binstall cecilia           # prebuilt release binary
 cargo install --locked cecilia   # build from source
 ```
 
-## Check a download
+## Verify downloads
 
-Every file is listed with its checksum in
+Checksums for every release file are published in
 <a data-asset="sums" href="https://github.com/kjmcnamara1/cecilia/releases/latest">SHA256SUMS</a>.
-On Linux, `sha256sum --check --ignore-missing SHA256SUMS` in the download folder checks the files
-you have. Older versions are on the
-[releases page](https://github.com/kjmcnamara1/cecilia/releases).
+On Linux, verify files in your download directory with
+`sha256sum --check --ignore-missing SHA256SUMS`. Older releases are archived on the
+[GitHub releases page](https://github.com/kjmcnamara1/cecilia/releases).

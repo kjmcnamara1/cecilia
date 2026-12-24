@@ -1544,102 +1544,6 @@ pub fn parse_pitch(s: &str) -> Option<u8> {
     u8::try_from((octave + 1) * 12 + step + alter).ok()
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn score() -> Score {
-        let track = Track {
-            strings: vec![64, 59, 55, 50, 45, 40],
-            fret_count: 24,
-            bars: vec![
-                Bar {
-                    voices: vec![Voice {
-                        beats: vec![Beat {
-                            empty: true,
-                            ..Beat::default()
-                        }]
-                    }],
-                    ..Default::default()
-                };
-                2
-            ],
-            ..Track::default()
-        };
-        Score {
-            master_bars: vec![MasterBar::default(); 2],
-            tracks: vec![track],
-            ..Score::default()
-        }
-    }
-
-    #[test]
-    fn typing_frets_and_advancing() {
-        let mut s = score();
-        let mut cx = EditCx::new(&mut s, Cursor::default());
-        let q = Duration::new(DurationValue::Quarter);
-        set_fret(&mut cx, 3, q).unwrap();
-        for f in [5, 7, 8] {
-            advance(&mut cx, q);
-            set_fret(&mut cx, f, q).unwrap();
-        }
-        // The bar is full: the next advance moves to bar 2.
-        advance(&mut cx, q);
-        assert_eq!((cx.cursor.bar, cx.cursor.beat), (1, 0));
-        let change = cx.finish().unwrap();
-        assert!(matches!(change, Change::Bars(ref c) if c.len() == 1));
-        let frets: Vec<u8> = s.tracks[0].bars[0].voices[0]
-            .beats
-            .iter()
-            .map(|b| b.notes[0].fret)
-            .collect();
-        assert_eq!(frets, vec![3, 5, 7, 8]);
-    }
-
-    #[test]
-    fn delete_put_and_bars() {
-        let mut s = score();
-        let mut cx = EditCx::new(&mut s, Cursor::default());
-        let q = Duration::new(DurationValue::Quarter);
-        for f in [1, 2, 3] {
-            set_fret(&mut cx, f, q).unwrap();
-            advance(&mut cx, q);
-        }
-        let clip = collect(cx.score, 0, 0, (0, 0), (0, 1));
-        delete_range(&mut cx, (0, 0), (0, 1));
-        assert_eq!(cx.score.tracks[0].bars[0].voices[0].beats.len(), 2);
-        put_beats(&mut cx, &clip, false);
-        assert_eq!(cx.score.tracks[0].bars[0].voices[0].beats.len(), 4);
-        insert_bars(&mut cx, 1, 2);
-        assert_eq!(cx.score.master_bars.len(), 4);
-        assert!(matches!(cx.finish(), Some(Change::Score { .. })));
-    }
-
-    #[test]
-    fn pitch_changes_move_strings() {
-        let mut s = score();
-        let mut cx = EditCx::new(
-            &mut s,
-            Cursor {
-                string: 5,
-                ..Cursor::default()
-            },
-        );
-        set_fret(&mut cx, 0, Duration::default()).unwrap(); // E2
-        assert!(shift_pitch(&mut cx, -2).is_err()); // D2 is below the lowest string
-        shift_pitch(&mut cx, 24).unwrap(); // E4: fret 24 on the low E
-        assert_eq!(
-            cx.score.tracks[0].bars[0].voices[0].beats[0].notes[0].fret,
-            24
-        );
-        shift_pitch(&mut cx, 1).unwrap(); // F4: beyond fret 24, moves to another string
-        let n = cx.score.tracks[0].bars[0].voices[0].beats[0].notes[0].clone();
-        assert_eq!(cx.score.tracks[0].pitch_of(&n), 65);
-        assert_eq!(parse_pitch("C#4"), Some(61));
-        assert_eq!(parse_pitch("Bb2"), Some(46));
-    }
-}
-
 // ---------------------------------------------------------------- ranges
 
 /// Techniques that belong to the beat rather than its notes.
@@ -2050,4 +1954,100 @@ pub fn accidental_range(cx: &mut EditCx, from: Pos, to: Pos, alter: i32) -> Resu
         }
     }
     Ok(stuck)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn score() -> Score {
+        let track = Track {
+            strings: vec![64, 59, 55, 50, 45, 40],
+            fret_count: 24,
+            bars: vec![
+                Bar {
+                    voices: vec![Voice {
+                        beats: vec![Beat {
+                            empty: true,
+                            ..Beat::default()
+                        }]
+                    }],
+                    ..Default::default()
+                };
+                2
+            ],
+            ..Track::default()
+        };
+        Score {
+            master_bars: vec![MasterBar::default(); 2],
+            tracks: vec![track],
+            ..Score::default()
+        }
+    }
+
+    #[test]
+    fn typing_frets_and_advancing() {
+        let mut s = score();
+        let mut cx = EditCx::new(&mut s, Cursor::default());
+        let q = Duration::new(DurationValue::Quarter);
+        set_fret(&mut cx, 3, q).unwrap();
+        for f in [5, 7, 8] {
+            advance(&mut cx, q);
+            set_fret(&mut cx, f, q).unwrap();
+        }
+        // The bar is full: the next advance moves to bar 2.
+        advance(&mut cx, q);
+        assert_eq!((cx.cursor.bar, cx.cursor.beat), (1, 0));
+        let change = cx.finish().unwrap();
+        assert!(matches!(change, Change::Bars(ref c) if c.len() == 1));
+        let frets: Vec<u8> = s.tracks[0].bars[0].voices[0]
+            .beats
+            .iter()
+            .map(|b| b.notes[0].fret)
+            .collect();
+        assert_eq!(frets, vec![3, 5, 7, 8]);
+    }
+
+    #[test]
+    fn delete_put_and_bars() {
+        let mut s = score();
+        let mut cx = EditCx::new(&mut s, Cursor::default());
+        let q = Duration::new(DurationValue::Quarter);
+        for f in [1, 2, 3] {
+            set_fret(&mut cx, f, q).unwrap();
+            advance(&mut cx, q);
+        }
+        let clip = collect(cx.score, 0, 0, (0, 0), (0, 1));
+        delete_range(&mut cx, (0, 0), (0, 1));
+        assert_eq!(cx.score.tracks[0].bars[0].voices[0].beats.len(), 2);
+        put_beats(&mut cx, &clip, false);
+        assert_eq!(cx.score.tracks[0].bars[0].voices[0].beats.len(), 4);
+        insert_bars(&mut cx, 1, 2);
+        assert_eq!(cx.score.master_bars.len(), 4);
+        assert!(matches!(cx.finish(), Some(Change::Score { .. })));
+    }
+
+    #[test]
+    fn pitch_changes_move_strings() {
+        let mut s = score();
+        let mut cx = EditCx::new(
+            &mut s,
+            Cursor {
+                string: 5,
+                ..Cursor::default()
+            },
+        );
+        set_fret(&mut cx, 0, Duration::default()).unwrap(); // E2
+        assert!(shift_pitch(&mut cx, -2).is_err()); // D2 is below the lowest string
+        shift_pitch(&mut cx, 24).unwrap(); // E4: fret 24 on the low E
+        assert_eq!(
+            cx.score.tracks[0].bars[0].voices[0].beats[0].notes[0].fret,
+            24
+        );
+        shift_pitch(&mut cx, 1).unwrap(); // F4: beyond fret 24, moves to another string
+        let n = cx.score.tracks[0].bars[0].voices[0].beats[0].notes[0].clone();
+        assert_eq!(cx.score.tracks[0].pitch_of(&n), 65);
+        assert_eq!(parse_pitch("C#4"), Some(61));
+        assert_eq!(parse_pitch("Bb2"), Some(46));
+    }
 }

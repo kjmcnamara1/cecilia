@@ -1,7 +1,8 @@
 //! Files changed or deleted outside the app while open in a buffer: the buffer is flagged
 //! modified, and for a changed file a prompt asks whether to load the new contents.
 
-use std::time::{Duration, Instant};
+use std::time::Duration;
+use web_time::Instant;
 
 use crate::app::{App, clamp_cursor, file_stamp};
 use crate::config::Mode;

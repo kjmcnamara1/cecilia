@@ -11,23 +11,23 @@
   <section class="cc-hero">
     <div class="cc-hero__inner">
       <div class="cc-hero__text">
-        <h1 class="cc-hero__title">Tab, notation and chant, all from the keyboard.</h1>
+        <h1 class="cc-hero__title">Guitar tab, standard notation, and Gregorian chant from the keyboard.</h1>
         <p class="cc-hero__lede">
-          cecilia opens your Guitar Pro files, plays them along with the real recording, and lets
-          you edit with vim-style keys, in a window or in your terminal. It is free and open source.
+          cecilia is a free, open-source score editor and player with Vim-style key bindings. Open
+          Guitar Pro files, sync them with recordings, and edit in a desktop window or the terminal.
         </p>
         <div class="cc-actions">
           <a class="cc-button cc-button--primary" data-download="primary" href="{{ 'download/' | url }}">Download cecilia</a>
           <a class="cc-button cc-button--secondary" href="{{ 'getting-started/' | url }}">Get started</a>
         </div>
         <p class="cc-hero__meta">
-          Version <span data-release="version">0.50</span> for Linux, macOS and Windows.
+          Version <span data-release="version">0.51.0</span> for Linux, macOS, and Windows.
           <a href="{{ 'download/' | url }}">All downloads</a>
         </p>
       </div>
       <figure class="cc-hero__media">
         <img src="{{ 'assets/site/demo.gif' | url }}" width="1000" height="643"
-             alt="cecilia reading a Guitar Pro tab with a live fretboard and the tracks panel, then a Gregorian chant in square notation">
+             alt="cecilia showing a Guitar Pro tab with a live fretboard and tracks panel, followed by a Gregorian chant in square notation">
       </figure>
     </div>
 
@@ -42,96 +42,98 @@
 
   <section class="cc-feature">
     <div class="cc-feature__text">
-      <h2>Guitar Pro in, Guitar Pro out</h2>
+      <h2>Guitar Pro, MusicXML, and MIDI</h2>
       <p>
-        cecilia reads Guitar Pro 3 to 8 and saves GP5, GPX and GP7/8, so you are never locked in.
-        Bends, slides, harmonics, palm mutes, up to four voices, drum tab and grand staves come
-        through, as do MusicXML and MIDI.
+        Open Guitar Pro 3–8 files and save back to GP5, GPX, or GP7/8, alongside MusicXML and MIDI.
+        Bends, slides, harmonics, palm mutes, up to four voices, drum tab, and grand staves are all
+        supported.
       </p>
-      <p>See the score as tab, standard notation or both, with a fretboard and piano that light up
-        as it plays.</p>
+      <p>
+        View any track as tablature, standard notation, or both, with a live fretboard and piano
+        that track playback.
+      </p>
     </div>
     <figure class="cc-feature__media">
       <img src="{{ 'assets/site/score.png' | url }}" loading="lazy"
-           alt="A Guitar Pro score in cecilia as standard notation over tablature, with the fretboard below">
+           alt="A Guitar Pro score in cecilia shown as standard notation over tablature, with the fretboard below">
     </figure>
   </section>
 
   <section class="cc-feature">
     <div class="cc-feature__text">
-      <h2>Play along with the real recording</h2>
+      <h2>Practice against the original recording</h2>
       <p>
-        Attach an mp3 or flac, or use the one inside a GP7/8 file. Tap the bars to sync it, or let
-        beat detection do it. Then loop the hard passage, slow it down without changing the pitch,
-        and let the speed trainer bring it back up to tempo.
+        Attach an MP3 or FLAC, or use the audio track embedded in a GP7/8 file. Tap bar starts to
+        sync the score or run automatic beat detection, then loop a passage, slow it down without
+        shifting pitch, and step up the tempo with the speed trainer.
       </p>
-      <p><a href="{{ 'playing-along/' | url }}">How playing along works</a></p>
+      <p><a href="{{ 'playing-along/' | url }}">Playing along guide</a></p>
     </div>
     <figure class="cc-feature__media">
       <img src="{{ 'assets/site/play-along.png' | url }}" loading="lazy"
-           alt="A score with the recording's waveform underneath, marked with sync points">
+           alt="A score with an audio waveform below it, marked with sync points">
     </figure>
   </section>
 
   <section class="cc-feature">
     <div class="cc-feature__text">
-      <h2>Gregorian chant you edit on the page</h2>
+      <h2>Direct square-notation editing for Gregorian chant</h2>
       <p>
-        Square notation is drawn as you type: neumes, clefs, divisions, custodes, episemata and the
-        drop-cap initial. There is no GABC to compile, though cecilia opens and saves
-        <code>.gabc</code> from GregoBase and Gregorio whenever you want it.
+        Edit neumes, clefs, divisions, custodes, episemata, and drop-cap initials directly on the
+        staff, with no build step. cecilia also opens and saves standard <code>.gabc</code> files
+        from GregoBase and Gregorio.
       </p>
-      <p><a href="{{ 'CHANT/' | url }}">Writing chant in cecilia</a></p>
+      <p><a href="{{ 'CHANT/' | url }}">Chant guide</a></p>
     </div>
     <figure class="cc-feature__media">
       <img src="{{ 'assets/site/chant.png' | url }}" loading="lazy"
-           alt="A Gregorian chant engraved in square notation, with the cursor on a neume">
+           alt="A Gregorian chant engraved in square notation with the cursor on a neume">
     </figure>
   </section>
 
   <section class="cc-feature">
     <div class="cc-feature__text">
-      <h2>Your hands stay on the keyboard</h2>
+      <h2>Modal keyboard editing, GUI or terminal</h2>
       <p>
-        Normal, Insert and Visual modes, counts, macros, marks and an undo tree. The same keys work
-        in the window and in the terminal interface, which runs over SSH too. The mouse works when
-        you want it.
+        Normal, Insert, and Visual modes with counts, macros, marks, and an undo tree. The same
+        bindings work in both the desktop window and the terminal UI (including over SSH), and full
+        mouse support is there when needed.
       </p>
-      <p><a href="{{ 'keymap/' | url }}">Every key binding</a></p>
+      <p><a href="{{ 'keymap/' | url }}">Key bindings reference</a></p>
     </div>
     <figure class="cc-feature__media">
       <img src="{{ 'assets/site/terminal.png' | url }}" loading="lazy"
-           alt="cecilia's terminal interface showing a guitar tab">
+           alt="cecilia's terminal interface displaying a guitar tab">
     </figure>
   </section>
 
   <section class="cc-download" id="download">
     <div class="cc-download__inner">
       <h2>Download cecilia <span data-release="version"></span></h2>
-      <p class="cc-download__lede">Free and open source, for Linux, macOS and Windows.</p>
+      <p class="cc-download__lede">Free and open source for Linux, macOS, and Windows.</p>
       <div class="cc-download__systems">
         <div class="cc-os cc-os--linux">
           <h3>Linux</h3>
-          <p>AppImage, .deb, .rpm, Flatpak, the AUR or Nix.</p>
-          <a class="cc-button cc-button--primary" data-asset="appimage" href="{{ releases }}">Download the AppImage</a>
+          <p>AppImage, .deb, .rpm, Flatpak, AUR, or Nix.</p>
+          <a class="cc-button cc-button--primary" data-asset="appimage" href="{{ releases }}">Download AppImage</a>
           <pre><code>curl -fsSL https://github.com/kjmcnamara1/cecilia/releases/latest/download/install.sh | sh</code></pre>
         </div>
         <div class="cc-os cc-os--macos">
           <h3>macOS</h3>
-          <p>One disk image for Apple silicon and Intel Macs.</p>
-          <a class="cc-button cc-button--primary" data-asset="dmg" href="{{ releases }}">Download the .dmg</a>
+          <p>Universal disk image for Apple silicon and Intel Macs.</p>
+          <a class="cc-button cc-button--primary" data-asset="dmg" href="{{ releases }}">Download .dmg</a>
           <pre><code>curl -fsSL https://github.com/kjmcnamara1/cecilia/releases/latest/download/install.sh | sh</code></pre>
         </div>
         <div class="cc-os cc-os--windows">
           <h3>Windows</h3>
-          <p>An installer that keeps cecilia up to date, or a zip.</p>
-          <a class="cc-button cc-button--primary" data-asset="win-setup" href="{{ releases }}">Download the installer</a>
-          <p class="cc-os__alt"><a data-asset="win-zip" href="{{ releases }}">Or the .zip, with nothing to install</a></p>
+          <p>Auto-updating installer or portable zip archive.</p>
+          <a class="cc-button cc-button--primary" data-asset="win-setup" href="{{ releases }}">Download installer</a>
+          <p class="cc-os__alt"><a data-asset="win-zip" href="{{ releases }}">Or download the portable .zip</a></p>
         </div>
       </div>
       <p class="cc-download__more">
         <a href="{{ 'download/' | url }}">All downloads and checksums</a>
-        <a href="{{ 'INSTALL/' | url }}">Package managers and building from source</a>
+        <a href="{{ 'INSTALL/' | url }}">Package managers and source builds</a>
       </p>
     </div>
   </section>

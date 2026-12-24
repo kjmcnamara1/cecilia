@@ -4,7 +4,7 @@
 
 [project]
 site_name = "cecilia"
-site_description = "A keyboard-first editor and player for guitar tab, standard notation and Gregorian chant."
+site_description = "A keyboard-first editor and player for guitar tab, standard notation, and Gregorian chant."
 site_url = "https://kjmcnamara1.github.io/cecilia/"
 repo_url = "https://github.com/kjmcnamara1/cecilia"
 repo_name = "kjmcnamara1/cecilia"
@@ -21,6 +21,7 @@ extra_javascript = ["assets/site/releases.js"]
 
 nav = [
   { "Home" = "index.md" },
+  { "Try it" = "web.md" },
   { "Start here" = [
     { "Getting started" = "getting-started.md" },
     { "Download" = "download.md" },

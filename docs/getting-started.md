@@ -1,82 +1,81 @@
 # Getting started
 
-This page takes you from installing cecilia to opening, playing and editing your first score.
-
-!!! warning "cecilia is still in development"
-    Until version 1.0.0, key bindings, commands, options and the native file formats (`.ccc`,
-    `.ccm`) can change between releases. Keep your scores in a standard format too (Guitar Pro,
-    MusicXML or GABC) and read the [changelog](changelog.md) before upgrading.
+!!! warning "Pre-1.0 software"
+    Until 1.0.0, key bindings, commands, options, and native file formats (`.ccc`, `.ccm`) may
+    change between releases. Keep copies of important scores in a standard format (Guitar Pro,
+    MusicXML, or GABC) and check the [changelog](changelog.md) before upgrading.
 
 ## 1. Install
 
-On Linux and macOS the quickest way is the install script:
+On Linux and macOS, run the install script:
 
 ```sh
 curl -fsSL https://github.com/kjmcnamara1/cecilia/releases/latest/download/install.sh | sh
 ```
 
-It picks the build for your system, checks it and installs it without root. The
-[Download](download.md) page has the installers for every platform, and [Install](INSTALL.md)
-covers Homebrew, Flatpak, Snap, the AUR, Nix, Windows and building from source.
+It detects your platform, verifies the checksum, and installs without root. See
+[Download](download.md) for standalone installers (including Windows) and [Install](INSTALL.md) for
+package managers and building from source.
 
 ## 2. Open a score
 
-cecilia has two interfaces: a window and a terminal interface. They use the same key bindings.
+cecilia has both a desktop GUI and a terminal UI, sharing the same key bindings:
 
 ```sh
-cecilia --gui song.gp5      # open in a window
-cecilia song.gp5            # open in the terminal
-cecilia                     # reopen your last workspace
+cecilia --gui song.gp5      # desktop window
+cecilia song.gp5            # terminal UI
+cecilia                     # reopen the last workspace
 ```
 
-On macOS, opening `Cecilia.app` starts the window.
+On macOS, launch `Cecilia.app` for the desktop window.
 
-cecilia reads Guitar Pro 3 to 8 (`.gp3`, `.gp4`, `.gp5`, `.gpx`, `.gp`), MusicXML, MIDI and GABC
-chant. To open more files from inside cecilia, type `:open song.gp5`, or press `Ctrl-o` for the
-system file picker.
+Supported input formats include Guitar Pro 3–8 (`.gp3`, `.gp4`, `.gp5`, `.gpx`, `.gp`), MusicXML,
+MIDI, and GABC chant. Inside cecilia, run `:open song.gp5` or press `Ctrl-o` to open the system
+file picker.
 
-## 3. Get sound
+## 3. Set up SoundFont audio
 
-For realistic instruments, download a SoundFont once:
+To use sampled instruments instead of the built-in synth, download FluidR3_GM (148 MB) once:
 
 ```text
 :soundfont-install
 ```
 
-This fetches FluidR3_GM (148 MB) into cecilia's data folder. Until you do, cecilia uses a
-SoundFont from the usual system folders if it finds one, and otherwise a basic built-in synth.
+Before you do, cecilia uses any SoundFont found in standard system directories, falling back to its
+built-in synth.
 
-## 4. Move around and play
+## 4. Navigate and play
 
-`Space` is the *leader* key: many commands start with it.
+`Space` is the *leader* key used as a prefix for many shortcuts.
 
-| keys                            | what it does                                                        |
+| Keys                            | Action                                                              |
 | ------------------------------- | ------------------------------------------------------------------- |
-| `h` `j` `k` `l`                 | move by beat and string (`j` / `k` between staff lines in notation) |
-| `w` `b`, `{` `}`                | next / previous note, previous / next bar                           |
-| `J` `K`                         | next / previous track                                               |
-| `Space Space`, `Space s`        | play / pause, stop                                                  |
-| `Space v`                       | cycle page / vertical / horizontal layout                           |
-| `Space T`, `Space F`, `Space K` | tracks panel, fretboard, piano                                      |
-| `Ctrl-=` `Ctrl--`               | zoom                                                                |
-| `<C-w>s` `<C-w>v`               | split the pane                                                      |
-| `F1` or `Space ?`               | every key binding, searchable                                       |
+| `h` `j` `k` `l`                 | Move by beat and string (`j` / `k` move by staff line in notation)  |
+| `w` `b`, `{` `}`                | Next / previous note; previous / next bar                           |
+| `J` `K`                         | Next / previous track                                               |
+| `Space Space`, `Space s`        | Play / pause, stop                                                  |
+| `Space v`                       | Cycle page, vertical, and horizontal layouts                        |
+| `Space T`, `Space F`, `Space K` | Toggle tracks panel, fretboard, or piano                            |
+| `Ctrl-=` `Ctrl--`               | Zoom in / out                                                       |
+| `<C-w>s` `<C-w>v`               | Split the pane horizontally / vertically                            |
+| `F1` or `Space ?`               | Search all key bindings                                             |
 
-In the window you can also click to place the cursor.
+In the GUI, you can also click anywhere on the score to move the cursor.
 
 ## 5. Edit and save
 
-| keys     | what it does                                    |
-| -------- | ----------------------------------------------- |
-| `i`      | Insert mode: type fret numbers, `Esc` to leave  |
-| `u`, `U` | undo, redo (`g-` / `g+` walk the undo tree)     |
-| `:`      | command line, e.g. `:w song.gp5` to save, `:q`  |
+| Keys     | Action                                                |
+| -------- | ----------------------------------------------------- |
+| `i`      | Enter Insert mode (type fret numbers; `Esc` to exit)  |
+| `u`, `U` | Undo / redo (`g-` and `g+` traverse the undo tree)    |
+| `:`      | Open the command line (e.g. `:w song.gp5`, `:q`)      |
 
-Saving to `.gp5`, `.gpx` or `.gp` writes Guitar Pro; `.musicxml`, `.mid` and `.gabc` work too.
+Saving to `.gp5`, `.gpx`, or `.gp` exports Guitar Pro; `.musicxml`, `.mid`, and `.gabc` are also
+supported.
 
 ## Next steps
 
-- [Playing along](playing-along.md) with a recording: sync, loops, speed.
-- [Chant](CHANT.md): editing Gregorian chant in square notation.
-- [Key bindings](keymap.md) and [Commands](COMMANDS.md): everything cecilia can do.
-- [Configuration](configuration.md): themes, options and your own key bindings.
+- [Playing along](playing-along.md): sync recordings, loop passages, and adjust tempo or pitch.
+- [Chant](CHANT.md): edit Gregorian chant in square notation.
+- [Key bindings](keymap.md) and [Commands](COMMANDS.md): full editor reference.
+- [Configuration](configuration.md): themes, options, and custom keymaps.

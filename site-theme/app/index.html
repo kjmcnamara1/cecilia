@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cecilia in the browser</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #1c1c1e; color: #ddd; font: 14px system-ui, sans-serif; }
+  #cecilia { display: block; width: 100vw; height: 100vh; outline: none; }
+  #status { position: fixed; inset: 0; display: grid; place-items: center; text-align: center; pointer-events: none; }
+  #status.done { display: none; }
+</style>
+</head>
+<body>
+<canvas id="cecilia" tabindex="0"></canvas>
+<div id="status">Loading cecilia…<br><small>Drop a Guitar Pro, MusicXML, MIDI, or GABC file here, or press o</small></div>
+<script type="module">
+  import init, { start, open_file } from "./cecilia_web.js";
+  const status = document.getElementById("status");
+  try {
+    await init();
+    // winit's event loop throws to unwind into the browser's: that is how it starts.
+    try { start(); } catch (e) { if (!String(e).includes("Using exceptions for control flow")) throw e; }
+    status.classList.add("done");
+    // Embedded (docs/web.md), a click gives it the keys: focusing here would scroll the page.
+    if (window === window.top) document.getElementById("cecilia").focus();
+  } catch (e) {
+    status.textContent = "cecilia could not start: " + e;
+    throw e;
+  }
+  const open = async (name, data) => open_file(name, new Uint8Array(await data.arrayBuffer()));
+  addEventListener("dragover", e => e.preventDefault());
+  addEventListener("drop", e => { e.preventDefault(); for (const f of e.dataTransfer.files) open(f.name, f); });
+  // ?file=URL opens a score from the same site.
+  const url = new URLSearchParams(location.search).get("file");
+  if (url) { const r = await fetch(url); if (r.ok) open(url.split("/").pop(), await r.blob()); }
+</script>
+</body>
+</html>

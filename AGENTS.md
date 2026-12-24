@@ -114,6 +114,10 @@ Crates (dependencies flow downward):
 - `cecilia-gui` (vello/wgpu; `draw.rs` builds a scene from `App` state and records click hit lists)
   and `cecilia-tui` (ratatui) — thin renderers over `App`; changes to a pane kind or widget
   usually need both. `cecilia` is the CLI binary wiring them together.
+- `cecilia-web` — the browser build (wasm32 only, `mise run web`, embedded in `docs/web.md`):
+  `cecilia-gui` on a canvas, always CPU-rendered. Browsers have no threads, files or processes:
+  use `web_time` for `Instant`/`now()` and `crate::background` instead of `thread::spawn` in
+  `cecilia-app`. The web-only code is `crates/cecilia-gui/src/web.rs`.
 
 Panes: `PaneKind` is `Score` or a tool (`Tracks`, `Audio`, `Piano`, `Fretboard`, `Tuner`).
 Tool panes live in the same layout tree (`layout.rs`) as scores, have fixed natural sizes, and

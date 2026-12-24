@@ -23,13 +23,18 @@ directories.workspace = true
 libc = "0.2"
 # HTTPS: `:soundfont-install` (flate2 unpacks the .tar.gz, sha2 checks it) and the release
 # check (`ui.auto_update`, `:update`: one GET of the GitHub API).
-ureq.workspace = true
-flate2.workspace = true
 sha2.workspace = true
+web-time = "1"
 semver = "1"
 
 thiserror.workspace = true
 rfd = { version = "0.17", optional = true }
+
+# No sockets in the browser (and ring, under rustls, does not build for wasm): there the downloads
+# fail with a message.
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+ureq.workspace = true
+flate2.workspace = true
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.61", features = [

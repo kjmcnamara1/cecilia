@@ -94,6 +94,14 @@ fn pick_save_path(_dir: Option<PathBuf>, _name: &str) -> Result<Option<PathBuf>,
 }
 
 impl App {
+    /// Opens a score from memory ([`App::open_bytes`]) and shows it.
+    pub fn open_memory_file(&mut self, name: &str, bytes: &[u8]) {
+        match self.open_bytes(name, bytes) {
+            Ok(b) => self.show_buffer(b),
+            Err(e) => self.error(e),
+        }
+    }
+
     /// Opens files as buffer tabs and shows the first.
     pub fn open_files(&mut self, files: Vec<PathBuf>) {
         let mut first = None;

@@ -7,9 +7,9 @@ name: Pages
 on:
   push:
     branches: [main]
-    paths: [docs/**, site-theme/**, zensical.toml, CHANGELOG.md, mise.toml, .github/workflows/pages.yml]
+    paths: [crates/**, Cargo.lock, docs/**, site-theme/**, zensical.toml, CHANGELOG.md, mise.toml, .github/workflows/pages.yml]
   pull_request:
-    paths: [docs/**, site-theme/**, zensical.toml, CHANGELOG.md, mise.toml, .github/workflows/pages.yml]
+    paths: [crates/**, Cargo.lock, docs/**, site-theme/**, zensical.toml, CHANGELOG.md, mise.toml, .github/workflows/pages.yml]
   workflow_dispatch:
 
 permissions:
@@ -31,6 +31,13 @@ jobs:
       # The `docs-build` task in mise.toml (which pins Zensical): fails on any issue, such as a
       # broken link or a missing page.
       - run: mise run docs-build
+      # The browser build, served at /app/ and embedded in docs/web.md. wasm-bindgen's
+      # CLI must match the version in Cargo.lock.
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-bindgen@0.2.129
+      - uses: Swatinem/rust-cache@v2
+      - run: mise run web
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request'
         with:
