@@ -117,7 +117,7 @@ impl Playback {
             },
             _ => None,
         };
-        std::thread::spawn(move || {
+        crate::background(move || {
             let ext = file
                 .as_deref()
                 .and_then(|f| f.rsplit('.').next())

@@ -6,7 +6,8 @@
 
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
-use std::time::{Duration, Instant};
+use std::time::Duration;
+use web_time::Instant;
 
 use crate::app::{App, Buffer, Effect, clamp_cursor};
 
@@ -203,11 +204,13 @@ impl App {
 
     /// The swap file for a buffer: named by its path, or by process and slot when unnamed.
     fn swap_file(&self, index: usize) -> Option<PathBuf> {
+        // First: with no swap directory (the browser) there is no process id either.
+        let dir = self.swap_dir()?;
         let name = match &self.buffers.get(index)?.path {
             Some(p) => swap_name(p),
             None => format!("unnamed-{}-{index}.swp", std::process::id()),
         };
-        Some(self.swap_dir()?.join(name))
+        Some(dir.join(name))
     }
 
     /// Writes a buffer's swap file now (atomically); never touches `modified` or the history.

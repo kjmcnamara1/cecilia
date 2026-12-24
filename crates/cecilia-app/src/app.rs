@@ -611,7 +611,7 @@ pub struct App {
     pub(crate) paused_at: Option<(PaneId, usize, Cursor)>,
     /// When the cursor last moved the play position: playhead updates from just before the
     /// player caught up are ignored, so the cursor doesn't bounce back.
-    seeked: Option<std::time::Instant>,
+    seeked: Option<web_time::Instant>,
     /// A mouse press on a score, which a drag turns into a Visual selection.
     pub(crate) mouse_sel: Option<crate::mouse::MouseSel>,
     /// The toolbar is shown (`ui.toolbar`, `:toolbar`).
@@ -636,7 +636,7 @@ pub struct App {
     pub row_height: u16,
     /// Until when the tracks show for a moment after the track changed, while no tracks pane
     /// is shown (`ui.tracks_peek`).
-    tracks_peek_until: Option<std::time::Instant>,
+    tracks_peek_until: Option<web_time::Instant>,
     /// Width of a column of text in viewport units (1 in a terminal, pixels in the GUI).
     pub col_width: u16,
     /// What a pane's frame adds to its height and width (viewport units).
@@ -681,7 +681,7 @@ pub struct App {
     /// saving the workspace keeps them (so a temporary failure doesn't drop them).
     pub(crate) unopened_files: Vec<(PathBuf, String)>,
     /// When the open files were last looked at for outside changes.
-    pub(crate) disk_checked: Option<std::time::Instant>,
+    pub(crate) disk_checked: Option<web_time::Instant>,
     /// Record the active workspace for the next start (`cecilia` without arguments reopens it).
     /// Off in tests and screenshots.
     pub remember_workspace: bool,
@@ -1450,7 +1450,7 @@ impl App {
         !self.has_tool(PaneKind::Tracks)
             && self
                 .tracks_peek_until
-                .is_some_and(|t| std::time::Instant::now() < t)
+                .is_some_and(|t| web_time::Instant::now() < t)
     }
 
     /// Height of the peeking tracks (viewport units).
@@ -1472,7 +1472,7 @@ impl App {
             return;
         }
         self.tracks_peek_until =
-            Some(std::time::Instant::now() + std::time::Duration::from_secs_f64(secs.min(3600.0)));
+            Some(web_time::Instant::now() + std::time::Duration::from_secs_f64(secs.min(3600.0)));
     }
 
     /// Tool panes without a size of their own (from older workspaces) get their natural one.
@@ -1604,13 +1604,13 @@ impl App {
     pub(crate) fn raise(&mut self, notice: crate::notify::Notice) -> u64 {
         let cfg = &self.config.file.notifications;
         self.notifications
-            .raise(notice, std::time::Instant::now(), cfg)
+            .raise(notice, web_time::Instant::now(), cfg)
     }
 
     /// Asks a question the next key answers: a card that stays until [`Self::answered`].
     pub(crate) fn ask(&mut self, text: String, choices: &[(&'static str, KeyCode)]) {
         self.notifications
-            .prompt(text, choices, std::time::Instant::now());
+            .prompt(text, choices, web_time::Instant::now());
     }
 
     /// The question was answered: its card goes.
@@ -1655,19 +1655,48 @@ impl App {
                 buffer.history = history;
             }
         }
-        let index = if self.buffers.len() == 1 && self.buffers[0].path.is_none() {
+        let index = self.add_buffer(buffer);
+        if recovered.is_some() {
+            // Own the swap file now, so closing the buffer removes it.
+            self.swap_write(index);
+        }
+        Ok(index)
+    }
+
+    /// Opens a score read from memory (the browser has no files) as a buffer named `name`,
+    /// reusing the one of that name, and returns its index.
+    pub fn open_bytes(&mut self, name: &str, bytes: &[u8]) -> Result<usize, String> {
+        let path = PathBuf::from(name);
+        if let Some(i) = self
+            .buffers
+            .iter()
+            .position(|b| b.path.as_ref() == Some(&path))
+        {
+            return Ok(i);
+        }
+        let score =
+            cecilia_formats::read_bytes(bytes, Some(&path)).map_err(|e| format!("{name}: {e}"))?;
+        Ok(self.add_buffer(Buffer {
+            path: Some(path),
+            name: name.into(),
+            score,
+            modified: false,
+            history: Default::default(),
+            version: 0,
+            disk: None,
+        }))
+    }
+
+    /// Adds a buffer, replacing the initial empty one if nothing refers to anything else yet.
+    fn add_buffer(&mut self, buffer: Buffer) -> usize {
+        if self.buffers.len() == 1 && self.buffers[0].path.is_none() {
             self.buffer_replaced(0);
             self.buffers[0] = buffer;
             0
         } else {
             self.buffers.push(buffer);
             self.buffers.len() - 1
-        };
-        if recovered.is_some() {
-            // Own the swap file now, so closing the buffer removes it.
-            self.swap_write(index);
         }
-        Ok(index)
     }
 
     /// Shows a buffer in the focused pane, adding it to the view's bufferline if needed. The
@@ -1989,8 +2018,8 @@ impl App {
     /// Reloads the config file if it changed on disk (and does the other once-a-second checks:
     /// swap files, notification timeouts, files changed outside, the SoundFont download).
     pub fn poll_config(&mut self) {
-        self.swap_tick(std::time::Instant::now());
-        self.notifications.expire(std::time::Instant::now());
+        self.swap_tick(web_time::Instant::now());
+        self.notifications.expire(web_time::Instant::now());
         self.poll_files();
         self.poll_soundfont();
         self.poll_update();
@@ -3500,7 +3529,7 @@ impl App {
             return;
         }
         let tick = cursor_tick(&self.buffers[now.1].score, &now.2);
-        self.seeked = Some(std::time::Instant::now());
+        self.seeked = Some(web_time::Instant::now());
         self.effects.push(Effect::Seek {
             buffer: now.1,
             bar: now.2.bar,

@@ -9,7 +9,6 @@
 
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, TryRecvError, channel};
-use std::time::Duration;
 
 use crate::app::App;
 use crate::config::{AutoUpdate, Mode};
@@ -22,6 +21,7 @@ mod velopack;
 /// The releases page, for installs nothing else updates.
 pub const RELEASES: &str = "https://github.com/kjmcnamara1/cecilia/releases/latest";
 /// The latest release (not a pre-release or draft) as JSON.
+#[cfg(not(target_arch = "wasm32"))]
 const LATEST_API: &str = "https://api.github.com/repos/kjmcnamara1/cecilia/releases/latest";
 /// Seconds between startup checks.
 const DAY: u64 = 86_400;
@@ -206,8 +206,8 @@ impl UpdateState {
 }
 
 fn unix_now() -> u64 {
-    std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
+    web_time::SystemTime::now()
+        .duration_since(web_time::UNIX_EPOCH)
         .map_or(0, |d| d.as_secs())
 }
 
@@ -224,13 +224,19 @@ fn this_install() -> InstallKind {
 }
 
 /// The tag of the latest GitHub release.
+#[cfg(target_arch = "wasm32")]
+fn latest_tag() -> Result<String, String> {
+    Err("update checks are not available in the browser".into())
+}
+
+#[cfg(not(target_arch = "wasm32"))]
 fn latest_tag() -> Result<String, String> {
     #[derive(serde::Deserialize)]
     struct Latest {
         tag_name: String,
     }
     let agent: ureq::Agent = ureq::Agent::config_builder()
-        .timeout_global(Some(Duration::from_secs(20)))
+        .timeout_global(Some(std::time::Duration::from_secs(20)))
         .build()
         .into();
     let mut response = agent
@@ -302,7 +308,7 @@ impl App {
 
     fn start_update_check(&mut self, manual: bool) {
         let (tx, rx) = channel();
-        std::thread::spawn(move || {
+        crate::background(move || {
             let kind = this_install();
             let result = check(kind);
             let _ = tx.send(Event::Checked {
@@ -318,7 +324,7 @@ impl App {
         let (tx, rx) = channel();
         let version = release.version.clone();
         self.info(format!("update: downloading cecilia v{version}…"));
-        std::thread::spawn(move || {
+        crate::background(move || {
             let result = download(release);
             let _ = tx.send(Event::Downloaded { version, result });
         });

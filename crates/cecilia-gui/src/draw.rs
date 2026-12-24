@@ -184,7 +184,7 @@ pub struct Views {
     last_cursor: HashMap<PaneId, cecilia_app::Cursor>,
     /// The drawn cursor per pane (page, top, x, width) and when: while following playback it
     /// glides after the playhead instead of jumping from beat to beat.
-    glide: HashMap<PaneId, (usize, f64, f64, f64, std::time::Instant)>,
+    glide: HashMap<PaneId, (usize, f64, f64, f64, web_time::Instant)>,
     /// Mouse position (logical), for hover effects on the tabline.
     pub hover: (f64, f64),
     /// Clickable areas of the tabline drawn last frame.
@@ -202,10 +202,10 @@ pub struct Views {
     /// The toolbar's window close button drawn last frame.
     window_close: Option<Rect>,
     /// The button under the mouse and since when (its tooltip shows after a moment).
-    toolbar_hover: Option<(usize, std::time::Instant)>,
+    toolbar_hover: Option<(usize, web_time::Instant)>,
     /// The editing palette's button under the mouse and since when (its name shows after a
     /// moment).
-    palette_hover: Option<(usize, std::time::Instant)>,
+    palette_hover: Option<(usize, web_time::Instant)>,
     /// The tooltip to draw this frame (the button's area and text).
     tooltip: Option<(Rect, String)>,
     /// The notification cards drawn last frame (area, id): a click dismisses one.
@@ -214,7 +214,7 @@ pub struct Views {
     prompt_buttons: Vec<(Rect, usize)>,
     /// How far each question button's hover highlight has faded in (0..=1), and when it was
     /// last stepped.
-    prompt_fade: (Vec<f32>, Option<std::time::Instant>),
+    prompt_fade: (Vec<f32>, Option<web_time::Instant>),
     /// Where the tabline and toolbar end.
     chrome_bottom: f64,
     /// Clickable areas of the tracks panel drawn last frame.
@@ -242,7 +242,7 @@ pub struct Views {
     /// Score panes' progress bars: clicking one moves the cursor to that bar.
     progress: Vec<(Rect, PaneId)>,
     /// The last click: when and where, to tell a double click.
-    last_click: Option<(std::time::Instant, f64, f64)>,
+    last_click: Option<(web_time::Instant, f64, f64)>,
     /// How many presses in a row that click made (2: double, 3: triple).
     click_run: u8,
     /// The waveforms drawn last frame (`None`: the window bar, else a pane's strip).
@@ -256,7 +256,7 @@ pub struct Views {
     /// Shift and Ctrl/Alt held, as the next press sees them.
     pub select_mods: (bool, bool),
     /// When a selection drag last scrolled the view at an edge.
-    select_tick: Option<std::time::Instant>,
+    select_tick: Option<web_time::Instant>,
 }
 
 /// Where the playhead lands in a waveform when it pages (a fraction of its span from the left).
@@ -278,7 +278,7 @@ struct WaveView {
     /// leaves it, and `drawn` eases there.
     page: Option<f64>,
     /// When it was last drawn, for the easing.
-    stamp: Option<std::time::Instant>,
+    stamp: Option<web_time::Instant>,
     /// A mouse press on it is held (Sync mode): it stays where it is.
     hold: bool,
 }
@@ -1661,7 +1661,7 @@ fn draw_toolbar(scene: &mut Canvas, app: &App, views: &mut Views, width: f64) {
     // The tooltip of the button the mouse rests on, after a moment.
     match (hovered, views.toolbar_hover) {
         (Some(i), Some((j, _))) if i == j => {}
-        (Some(i), _) => views.toolbar_hover = Some((i, std::time::Instant::now())),
+        (Some(i), _) => views.toolbar_hover = Some((i, web_time::Instant::now())),
         (None, _) => views.toolbar_hover = None,
     }
     views.tooltip = match (tooltip, views.toolbar_hover) {
@@ -2624,7 +2624,7 @@ fn draw_pane_content(
     {
         // Following playback, it slides forward along a system towards its beat (an easing that
         // settles well within a beat); moves back or to another system jump.
-        let now = std::time::Instant::now();
+        let now = web_time::Instant::now();
         let gliding = app.playing && app.config.file.ui.follow_playback && playhead.is_some();
         let (x, w) = match views.glide.get(&id) {
             Some(&(page, top, gx, gw, t))
@@ -2896,7 +2896,7 @@ fn draw_waveform(
                 Some(p) if now >= p && now < p + span => p,
                 _ => now - span * WAVE_PAGE_LEAD,
             };
-            let stamp = std::time::Instant::now();
+            let stamp = web_time::Instant::now();
             let dt = view.stamp.map_or(0.0, |s| (stamp - s).as_secs_f64());
             let shown = match view.page {
                 Some(_) if app.playing => {
@@ -2914,7 +2914,7 @@ fn draw_waveform(
             shown
         }
     };
-    view.stamp = Some(std::time::Instant::now());
+    view.stamp = Some(web_time::Instant::now());
     view.drawn = t0;
     let x_of = |t: f64| r.x0 + (t - t0) / span * r.width();
     let mid = r.center().y;
@@ -4554,7 +4554,7 @@ fn draw_edit_palette(scene: &mut Canvas, app: &App, views: &mut Views, r: Rect) 
     // The name of the button the mouse rests on, after a moment (as for the toolbar).
     match (&hovered, views.palette_hover) {
         (Some((i, ..)), Some((j, _))) if *i == j => {}
-        (Some((i, ..)), _) => views.palette_hover = Some((*i, std::time::Instant::now())),
+        (Some((i, ..)), _) => views.palette_hover = Some((*i, web_time::Instant::now())),
         (None, _) => views.palette_hover = None,
     }
     if let (Some((_, b, name)), Some((_, since))) = (hovered, views.palette_hover)
@@ -6225,7 +6225,7 @@ fn draw_notifications(scene: &mut Canvas, app: &App, views: &mut Views, window: 
         &sizes,
         8.0,
     );
-    let now = std::time::Instant::now();
+    let now = web_time::Instant::now();
     for (i, p) in placed.iter().enumerate() {
         let Some(card) = cards.get(i) else {
             let r = Rect::new(p.x, p.y, p.x + p.w, p.y + p.h);
@@ -6761,7 +6761,7 @@ impl Views {
 
     /// How many presses in a row this one makes at a point (1, 2 or 3; the next starts over).
     fn click_count(&mut self, x: f64, y: f64) -> u8 {
-        let now = std::time::Instant::now();
+        let now = web_time::Instant::now();
         let again = self.last_click.is_some_and(|(t, x0, y0)| {
             now.duration_since(t) < std::time::Duration::from_millis(400)
                 && (x - x0).abs() < 4.0
@@ -7044,7 +7044,7 @@ impl Views {
             self.select_tick = None;
             return false;
         };
-        let now = std::time::Instant::now();
+        let now = web_time::Instant::now();
         let dt = self
             .select_tick
             .replace(now)

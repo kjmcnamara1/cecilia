@@ -220,14 +220,15 @@ fn flatten(cmds: &[Cmd]) -> Vec<Cmd> {
 }
 
 /// The device-space area a flat command can paint (None for one that paints nothing itself).
+/// Paths use the box of their control points: it can be larger than the curve, never smaller, and
+/// this runs for every shape of the score on every frame, where solving the curves is too slow.
 fn bbox(cmd: &Cmd) -> Option<k11::Rect> {
-    use k11::Shape;
     // Antialiasing reaches a pixel beyond the geometry.
     let aa = 1.0;
     Some(match cmd {
         Cmd::Fill {
             transform, shape, ..
-        } => transform.transform_rect_bbox(shape.bounding_box().inflate(aa, aa)),
+        } => transform.transform_rect_bbox(shape.control_box().inflate(aa, aa)),
         Cmd::Stroke {
             style,
             transform,
@@ -236,11 +237,11 @@ fn bbox(cmd: &Cmd) -> Option<k11::Rect> {
         } => {
             // Miters and square caps reach past half the width.
             let pad = style.width * 0.5 * style.miter_limit.max(1.5) + aa;
-            transform.transform_rect_bbox(shape.bounding_box().inflate(pad, pad))
+            transform.transform_rect_bbox(shape.control_box().inflate(pad, pad))
         }
         Cmd::PushLayer {
             transform, clip, ..
-        } => transform.transform_rect_bbox(clip.bounding_box().inflate(aa, aa)),
+        } => transform.transform_rect_bbox(clip.control_box().inflate(aa, aa)),
         Cmd::Image { image, transform } => transform.transform_rect_bbox(
             k11::Rect::new(0.0, 0.0, f64::from(image.width), f64::from(image.height))
                 .inflate(aa, aa),

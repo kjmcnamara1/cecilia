@@ -10,10 +10,13 @@ mod design;
 mod draw;
 mod keys;
 mod mono;
+#[cfg(target_arch = "wasm32")]
+pub mod web;
 
 use std::num::{NonZeroU32, NonZeroUsize};
 use std::sync::Arc;
-use std::time::{Duration, Instant};
+use std::time::Duration;
+use web_time::Instant;
 
 use anyhow::{Context, Result, anyhow};
 use canvas::Canvas;
@@ -94,16 +97,22 @@ impl CpuWindow {
     /// Shows `rgba` (opaque RGBA8, `size` pixels) in the window.
     fn present(&mut self, rgba: &[u8], size: (u32, u32)) -> Result<()> {
         self.resize(size.0, size.1)?;
-        let mut buffer = self
-            .surface
-            .buffer_mut()
-            .map_err(|e| anyhow!("softbuffer buffer: {e}"))?;
-        for (dst, px) in buffer.iter_mut().zip(rgba.as_chunks::<4>().0) {
-            *dst = u32::from(px[0]) << 16 | u32::from(px[1]) << 8 | u32::from(px[2]);
+        // A canvas takes RGBA as it is; softbuffer would convert every pixel there and back.
+        #[cfg(target_arch = "wasm32")]
+        return web::present(&self.window, rgba, size);
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            let mut buffer = self
+                .surface
+                .buffer_mut()
+                .map_err(|e| anyhow!("softbuffer buffer: {e}"))?;
+            for (dst, px) in buffer.iter_mut().zip(rgba.as_chunks::<4>().0) {
+                *dst = u32::from(px[0]) << 16 | u32::from(px[1]) << 8 | u32::from(px[2]);
+            }
+            buffer
+                .present()
+                .map_err(|e| anyhow!("softbuffer present: {e}"))
         }
-        buffer
-            .present()
-            .map_err(|e| anyhow!("softbuffer present: {e}"))
     }
 }
 
@@ -284,9 +293,18 @@ fn request_device(adapter: &wgpu::Adapter) -> Result<(wgpu::Device, wgpu::Queue)
     .map_err(|e| anyhow!("device: {e}"))
 }
 
+#[cfg(target_arch = "wasm32")]
+fn software_device(
+    _: &wgpu::Instance,
+    _: Option<&wgpu::Surface<'_>>,
+) -> Result<(wgpu::Adapter, wgpu::Device, wgpu::Queue)> {
+    Err(anyhow!("no software adapter in the browser"))
+}
+
 /// The first software (CPU) adapter of `instance` that can present to `surface` (any, without
 /// one), such as lavapipe or llvmpipe, with a device on it. Never panics: no adapter or a
 /// failing device is an `Err`.
+#[cfg(not(target_arch = "wasm32"))]
 fn software_device(
     instance: &wgpu::Instance,
     surface: Option<&wgpu::Surface<'_>>,
@@ -475,6 +493,10 @@ fn no_renderer(tried: &[backend::Attempt], last: anyhow::Error) -> anyhow::Error
 
 /// The renderer modes to try: `CECILIA_RENDERER` over `ui.renderer`.
 fn renderer_attempts(app: &App) -> Vec<backend::Attempt> {
+    // The browser has no software adapters and no blocking device requests: CPU rendering only.
+    if cfg!(target_arch = "wasm32") {
+        return vec![backend::Attempt::Cpu];
+    }
     let env = std::env::var("CECILIA_RENDERER").ok();
     backend::attempts(backend::resolve_mode(
         env.as_deref(),
@@ -546,6 +568,7 @@ fn build_frame(
 /// Opens the GUI window and runs until the user quits.
 pub fn run(app: App) -> Result<()> {
     let event_loop = EventLoop::new().context("cannot open a window (no display?)")?;
+    #[cfg_attr(target_arch = "wasm32", allow(unused_mut))]
     let mut gui = Gui {
         tracks_peek_drawn: false,
         notifications_drawn: false,
@@ -562,10 +585,20 @@ pub fn run(app: App) -> Result<()> {
         last_config_check: Instant::now(),
         error: None,
     };
-    event_loop.run_app(&mut gui)?;
-    match gui.error {
-        Some(e) => Err(e),
-        None => Ok(()),
+    // The browser's loop is not ours to block: the app runs in its callbacks, the call returns.
+    #[cfg(target_arch = "wasm32")]
+    {
+        use winit::platform::web::EventLoopExtWebSys;
+        event_loop.spawn_app(gui);
+        Ok(())
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        event_loop.run_app(&mut gui)?;
+        match gui.error {
+            Some(e) => Err(e),
+            None => Ok(()),
+        }
     }
 }
 
@@ -685,6 +718,11 @@ impl Gui {
 
     fn after_input(&mut self) {
         for effect in self.app.take_effects() {
+            #[cfg(target_arch = "wasm32")]
+            if matches!(effect, cecilia_app::Effect::OpenDialog { .. }) {
+                web::pick_files();
+                continue;
+            }
             if let Some(effect) = cecilia_app::dialog::apply(&mut self.app, effect) {
                 self.playback.apply(&mut self.app, effect);
             }
@@ -698,9 +736,10 @@ impl ApplicationHandler for Gui {
         if self.backend.is_some() {
             return;
         }
-        let attrs = Window::default_attributes()
-            .with_title("cecilia")
-            .with_inner_size(winit::dpi::LogicalSize::new(1280.0, 860.0));
+        let attrs = Window::default_attributes().with_title("cecilia");
+        // In the browser the page's CSS sizes the canvas; a size here would override it.
+        #[cfg(not(target_arch = "wasm32"))]
+        let attrs = attrs.with_inner_size(winit::dpi::LogicalSize::new(1280.0, 860.0));
         // The app ID / WM class matches cecilia.desktop, so desktops show its name and icon.
         #[cfg(all(unix, not(target_os = "macos")))]
         let attrs = {
@@ -710,6 +749,15 @@ impl ApplicationHandler for Gui {
             WindowAttributesExtX11::with_name(attrs, "cecilia", "cecilia")
         };
         let attrs = with_icon(attrs);
+        #[cfg(target_arch = "wasm32")]
+        let attrs = {
+            use winit::platform::web::WindowAttributesExtWebSys;
+            // Not active: the page decides about focus, which would scroll to an embedded canvas.
+            attrs
+                .with_canvas(web::canvas())
+                .with_append(true)
+                .with_active(false)
+        };
         let result = (|| -> Result<Backend> {
             let window = Arc::new(event_loop.create_window(attrs)?);
             let size = window.inner_size();
@@ -904,11 +952,19 @@ impl ApplicationHandler for Gui {
             _ => {}
         }
         if self.app.quit {
+            // A page cannot close itself: quitting starts over instead of leaving a dead canvas.
+            #[cfg(target_arch = "wasm32")]
+            web::restart();
             event_loop.exit();
         }
     }
 
     fn about_to_wait(&mut self, event_loop: &ActiveEventLoop) {
+        #[cfg(target_arch = "wasm32")]
+        for (name, bytes) in web::take_files() {
+            self.app.open_memory_file(&name, &bytes);
+            self.after_input();
+        }
         self.playback.sync(&mut self.app);
         if self.views.selecting() {
             // Dragging a selection near the pane's edge scrolls it, also while the pointer rests.

@@ -88,6 +88,12 @@ pub fn install(
 
 /// Opens the download and reads its archive up to `asset.member`; the reader returned yields
 /// that file's bytes as they arrive.
+#[cfg(target_arch = "wasm32")]
+fn fetch(_: &Asset) -> Result<std::io::Empty, String> {
+    Err("downloads are not available in the browser".into())
+}
+
+#[cfg(not(target_arch = "wasm32"))]
 fn fetch(asset: &Asset) -> Result<impl Read + use<>, String> {
     let agent: ureq::Agent = ureq::Agent::config_builder()
         .timeout_connect(Some(Duration::from_secs(30)))
@@ -106,6 +112,7 @@ fn fetch(asset: &Asset) -> Result<impl Read + use<>, String> {
 
 /// Skips through a tar stream to the regular file `name` and returns a reader of its bytes.
 /// Only what a plain ustar archive needs: 512-byte headers, octal sizes, zero padding.
+#[cfg(not(target_arch = "wasm32"))]
 fn tar_member<R: Read>(mut tar: R, name: &str) -> Result<std::io::Take<R>, String> {
     let fail = |e: std::io::Error| format!("download failed: {e}");
     let missing = || format!("download failed: {name} is not in the archive");
@@ -260,7 +267,7 @@ pub(crate) struct Job {
 /// Runs [`install`] of FluidR3_GM on a thread.
 fn spawn(dir: PathBuf, force: bool) -> Receiver<Msg> {
     let (tx, rx) = channel();
-    std::thread::spawn(move || {
+    crate::background(move || {
         let mut last = None;
         let progress = tx.clone();
         let result = install(&FLUIDR3_GM, &dir, force, |done, total| {

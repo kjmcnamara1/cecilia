@@ -17,10 +17,17 @@ rustysynth.workspace = true
 cpal.workspace = true
 thiserror.workspace = true
 symphonia = { version = "0.5", default-features = false, features = ["mp3", "aac", "isomp4", "flac", "vorbis", "ogg", "wav", "pcm"] }
-signalsmith-stretch = "0.1"
 hound = "3.5"
 flacenc = "0.5"
 rtrb = "0.3"
 
 [dev-dependencies]
 cecilia-formats.workspace = true
+
+# The pitch-keeping time stretcher is C++ (built by `cc`), which wasm cannot build: the browser
+# build uses the resampling stand-in in `stretch.rs` and plays speed changes with the pitch shifted.
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+signalsmith-stretch = "0.1"
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+cpal = { workspace = true, features = ["wasm-bindgen"] }

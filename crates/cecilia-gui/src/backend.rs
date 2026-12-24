@@ -42,6 +42,7 @@ pub fn attempts(mode: RendererMode) -> Vec<Attempt> {
 
 /// Index of the first software (CPU) adapter among `infos`, e.g. lavapipe or llvmpipe. With
 /// `skip_dx12` (Windows) DX12 adapters are ignored: that is WARP, whose crashes cannot be caught.
+#[cfg(any(test, not(target_arch = "wasm32")))]
 pub fn pick_software(infos: &[AdapterInfo], skip_dx12: bool) -> Option<usize> {
     infos.iter().position(|i| {
         i.device_type == DeviceType::Cpu && !(skip_dx12 && i.backend == vello::wgpu::Backend::Dx12)

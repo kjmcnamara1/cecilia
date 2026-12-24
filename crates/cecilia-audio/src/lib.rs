@@ -8,6 +8,8 @@ mod sequence;
 mod synth;
 pub mod tuner;
 
+mod stretch;
+
 pub use clip::AudioClip;
 pub use player::{
     Mix, Player, RenderOptions, Renderer, Trainer, encode_flac, encode_wav, make_synth,

@@ -21,6 +21,7 @@ extra_javascript = ["assets/site/releases.js"]
 
 nav = [
   { "Home" = "index.md" },
+  { "Try it" = "web.md" },
   { "Start here" = [
     { "Getting started" = "getting-started.md" },
     { "Download" = "download.md" },

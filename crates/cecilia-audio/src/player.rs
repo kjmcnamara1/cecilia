@@ -101,7 +101,7 @@ pub struct Renderer {
     /// Read position in the audio clip (frames) while stretching.
     audio_pos: f64,
     /// Allocated up front (the audio callback must not allocate); used while `stretch_on`.
-    stretch: signalsmith_stretch::Stretch,
+    stretch: crate::stretch::Stretch,
     stretch_on: bool,
     stretch_input: Vec<f32>,
     loop_range: Option<(f64, f64)>,
@@ -134,7 +134,7 @@ impl Renderer {
             transpose: 0.0,
             audio: None,
             audio_pos: 0.0,
-            stretch: signalsmith_stretch::Stretch::preset_default(2, sample_rate),
+            stretch: crate::stretch::Stretch::preset_default(2, sample_rate),
             stretch_on: false,
             stretch_input: Vec::with_capacity(BLOCK * 2 * 2 + 16),
             loop_range: None,

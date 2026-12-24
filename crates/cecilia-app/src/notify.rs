@@ -4,7 +4,8 @@
 
 use std::collections::HashMap;
 use std::path::PathBuf;
-use std::time::{Duration, Instant};
+use std::time::Duration;
+use web_time::Instant;
 
 use serde::{Deserialize, Serialize};
 
@@ -191,8 +192,8 @@ fn template(text: &str) -> String {
 }
 
 fn unix_now() -> u64 {
-    std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
+    web_time::SystemTime::now()
+        .duration_since(web_time::UNIX_EPOCH)
         .map_or(0, |d| d.as_secs())
 }
 
@@ -321,8 +322,8 @@ impl Notifications {
             None => {
                 if self.next_id == 0 {
                     // Seeded from the clock so the keys of the history never repeat.
-                    self.next_id = std::time::SystemTime::now()
-                        .duration_since(std::time::UNIX_EPOCH)
+                    self.next_id = web_time::SystemTime::now()
+                        .duration_since(web_time::UNIX_EPOCH)
                         .map_or(1, |d| d.as_nanos() as u64);
                 }
                 self.next_id += 1;
