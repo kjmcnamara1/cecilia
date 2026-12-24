@@ -1,53 +1,54 @@
 # Configuration
 
-cecilia reads a TOML file at startup and picks up changes while it runs, so you can edit it and
-see the result straight away.
+cecilia loads a TOML configuration file at startup and reloads it automatically when you save
+changes.
 
-| system  | file                                                                 |
-| ------- | -------------------------------------------------------------------- |
-| Linux   | `~/.config/cecilia/config.toml` (or `$XDG_CONFIG_HOME/cecilia/`)     |
-| macOS   | `~/Library/Application Support/cecilia/config.toml`                  |
-| Windows | `%APPDATA%\cecilia\config\config.toml`                               |
+| Platform | Path |
+| -------- | ---- |
+| Linux    | `~/.config/cecilia/config.toml` (or `$XDG_CONFIG_HOME/cecilia/`) |
+| macOS    | `~/Library/Application Support/cecilia/config.toml` |
+| Windows  | `%APPDATA%\cecilia\config\config.toml` |
 
-`--config FILE` uses another file. The Flatpak and Snap keep their configuration inside their
-sandbox: see [Install](INSTALL.md#linux).
+Pass `--config FILE` to load a different file. Flatpak and Snap builds store their configuration
+inside their sandbox (see [Linux install paths](INSTALL.md#linux)).
 
-## Three ways to set an option
+## Setting options
 
-Every setting is an *option* named by its dotted path, such as `ui.tab_width`:
+Every setting (except keymaps) is an *option* addressed by its dotted path, such as `ui.tab_width`:
 
-- in the config file, under its table (`[ui]` then `tab_width = 3`);
-- inside cecilia, for this session: `:set ui.tab_width 3` (`:get ui.tab_width` shows it,
-  `:set ui.tab_width default` resets it);
-- on the command line, for this session: `cecilia -o ui.tab_width=3 song.gp5`.
+- **In `config.toml`:** under its section table (`[ui]`, then `tab_width = 3`).
+- **For the current session:** run `:set ui.tab_width 3` (`:get ui.tab_width` prints the value;
+  `:set ui.tab_width default` resets it).
+- **From the command line:** pass `-o ui.tab_width=3` (for example,
+  `cecilia -o ui.tab_width=3 song.gp5`).
 
-[Options](OPTIONS.md) lists every option with its type and default.
+See [Options](OPTIONS.md) for every option's type, default, and description.
 
 ## Themes
 
-cecilia has 15 built-in themes, among them `dark`, `light`, `nord`, `gruvbox`, the Solarized and
-Catppuccin families, and the logo's own `cecilia`. Try one with `:set theme.preset nord`, and keep
-it with `preset = "nord"` under `[theme]` in the config file. The same table can override single
-colours or point at a theme file of your own.
+cecilia includes 15 built-in themes, including `dark`, `light`, `nord`, `gruvbox`, Solarized,
+Catppuccin, and the `cecilia` variants (`cecilia`, `cecilia-dark`, `cecilia-light`). Preview one
+with `:set theme.preset nord`, and make it permanent by setting `preset = "nord"` under `[theme]`
+in `config.toml`. You can override individual colors in the same table or point `theme.file` at a
+separate theme file.
 
 ## Key bindings
 
-Keymaps are set per mode (`[keymap.normal]`, `[keymap.insert]`, …) and bind keys to commands.
-[Key bindings](keymap.md) lists the defaults and how to override them, and
-[Commands](COMMANDS.md) lists what a key can be bound to.
+Keymaps are configured per mode (`[keymap.normal]`, `[keymap.insert]`, and so on) and map key
+sequences to commands. See [Key bindings](keymap.md) for defaults and overrides, and
+[Commands](COMMANDS.md) for the full list of bindable commands.
 
-## Sound
+## SoundFonts
 
-`:soundfont-install` (or `cecilia soundfont install`) downloads the FluidR3_GM General MIDI
-SoundFont (148 MB, MIT licensed) into cecilia's data folder and uses it from then on. A General MIDI
-`.sf2` of your own, such as GeneralUser GS, can be set as `audio.soundfont` and always wins.
-Without either, cecilia uses a SoundFont from the usual system folders, and otherwise its built-in
-synth.
+Run `:soundfont-install` (or `cecilia soundfont install`) to download the MIT-licensed FluidR3_GM
+General MIDI SoundFont (148 MB) into cecilia's data directory. To use a different `.sf2` file
+(such as GeneralUser GS), set `audio.soundfont`—it always takes precedence. If neither is present,
+cecilia checks standard system SoundFont directories before falling back to its built-in synth.
 
-## The example configuration
+## Full example config
 
-This is `docs/config.example.toml` from the repository, with every section and its defaults.
-Copy the parts you want to change.
+Below is `docs/config.example.toml` from the repository with every section and default value. Copy
+only the settings you want to change.
 
 ```toml
 --8<-- "docs/config.example.toml"

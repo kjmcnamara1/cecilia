@@ -1,126 +1,122 @@
 # Installing cecilia
 
-Pick the line that fits your system. Every release is on the
-[releases page](https://github.com/kjmcnamara1/cecilia/releases); building from source is covered
-in the [README](https://github.com/kjmcnamara1/cecilia#build-from-source).
+Release binaries are published on the
+[GitHub releases page](https://github.com/kjmcnamara1/cecilia/releases). For building from source,
+see the [README](https://github.com/kjmcnamara1/cecilia#build-from-source).
 
-| System  | Way                                    | Command                                                                  |
-| ------- | -------------------------------------- | ------------------------------------------------------------------------ |
-| any     | install script (Linux, macOS)          | `curl -fsSL https://github.com/kjmcnamara1/cecilia/releases/latest/download/install.sh \| sh` |
-| macOS   | Homebrew cask (the app)                | not available yet                                                        |
-| macOS   | Homebrew formula (command line only)   | not available yet                                                        |
-| macOS   | disk image                             | download `cecilia-vX.Y.Z-universal-apple-darwin.dmg`, drag to Applications |
-| Linux   | Flatpak                                | `flatpak install --user cecilia-vX.Y.Z.flatpak` (from the release)       |
-| Linux   | Snap                                   | not available yet                                                        |
-| Linux   | AppImage                               | `chmod +x cecilia-vX.Y.Z-x86_64.AppImage && ./cecilia-vX.Y.Z-x86_64.AppImage` |
-| Arch    | AUR                                    | `yay -S cecilia` (builds), `cecilia-bin` (release binary), `cecilia-git` |
-| Debian  | `.deb`                                 | `sudo apt install ./cecilia-editor_X.Y.Z_amd64.deb`                      |
-| Fedora  | `.rpm`                                 | `sudo dnf install ./cecilia-editor-X.Y.Z-1.x86_64.rpm`                   |
-| Nix     | flake (builds from source)             | `nix profile add github:kjmcnamara1/cecilia` (NixOS: see [Nix](#nix-and-nixos)) |
-| Windows | zip (Scoop, Winget, Chocolatey not available yet) | see [Windows](#windows)                                       |
-| any     | `cargo binstall` (release binary)      | `cargo binstall cecilia`                                                 |
-| any     | `cargo install` (builds from source)   | `cargo install --locked cecilia`                                         |
+| Platform | Method | Command |
+| -------- | ------ | ------- |
+| Linux / macOS | Install script | `curl -fsSL https://github.com/kjmcnamara1/cecilia/releases/latest/download/install.sh \| sh` |
+| macOS | Disk image | Download `cecilia-vX.Y.Z-universal-apple-darwin.dmg` and drag to Applications |
+| Linux | Flatpak | `flatpak install --user cecilia-vX.Y.Z.flatpak` (from the release) |
+| Linux | AppImage | `chmod +x cecilia-vX.Y.Z-x86_64.AppImage && ./cecilia-vX.Y.Z-x86_64.AppImage` |
+| Arch Linux | AUR | `yay -S cecilia` (source), `cecilia-bin` (binary), or `cecilia-git` |
+| Debian / Ubuntu | `.deb` | `sudo apt install ./cecilia-editor_X.Y.Z_amd64.deb` |
+| Fedora / openSUSE | `.rpm` | `sudo dnf install ./cecilia-editor-X.Y.Z-1.x86_64.rpm` |
+| Nix / NixOS | Flake (source) | `nix profile add github:kjmcnamara1/cecilia` (see [Nix and NixOS](#nix-and-nixos)) |
+| Windows | Installer / `.zip` | Run `cecilia-win-Setup.exe` or unzip the archive (see [Windows](#windows)) |
+| Any | `cargo binstall` | `cargo binstall cecilia` |
+| Any | `cargo install` | `cargo install --locked cecilia` |
 
-Downloads can be checked against `SHA256SUMS` on the release page. The macOS and Windows builds
-and the Flatpak and AppImage are new and have had little testing on real machines: please
-report problems.
+Not available yet: Homebrew (cask/formula), Snap Store, Scoop, Winget, and Chocolatey.
 
-## The install script
+Verify downloads against `SHA256SUMS` from the release. The macOS, Windows, Flatpak, and AppImage
+packages are relatively new; please report issues on GitHub.
+
+## Install script
 
 ```sh
 curl -fsSL https://github.com/kjmcnamara1/cecilia/releases/latest/download/install.sh | sh
 ```
 
-It picks the build for your system, checks it against `SHA256SUMS`, and installs without root:
+The script downloads the right build for your platform, verifies it against `SHA256SUMS`, and
+installs without root:
 
-- **Linux (x86_64)**: the binary, desktop entry, icon and file types under `~/.local`
-  (`CECILIA_PREFIX` changes that). Remove it with
-  `packaging/linux/uninstall.sh` from a source checkout or release archive.
-- **macOS**: `Cecilia.app` in `~/Applications` (`CECILIA_APP_DIR`) and a `cecilia` command in
-  `~/.local/bin` (`CECILIA_BIN_DIR`). Downloads made this way carry no quarantine flag, so there is
-  no Gatekeeper prompt.
-- If the `bin` folder is not on your `PATH` yet, it is added for new terminals with one line in
-  your shell's startup file (`~/.zshrc`, `~/.bashrc` on Linux or `~/.bash_profile` on macOS,
-  `~/.config/fish/conf.d/cecilia.fish`, otherwise `~/.profile`), marked
-  `# added by the cecilia installer`. `CECILIA_NO_MODIFY_PATH=1` leaves the file alone.
-- `CECILIA_VERSION=0.46.0` installs that version instead of the latest.
+- **Linux (x86_64):** installs the binary, desktop entry, icon, and MIME types under `~/.local`
+  (override with `CECILIA_PREFIX`). Uninstall with `packaging/linux/uninstall.sh` from a source
+  checkout or release archive.
+- **macOS:** installs `Cecilia.app` in `~/Applications` (override with `CECILIA_APP_DIR`) and
+  links `cecilia` into `~/.local/bin` (override with `CECILIA_BIN_DIR`). Because `curl` does not
+  set a quarantine attribute, Gatekeeper will not block launch.
+- **PATH setup:** if the `bin` directory is not on your `PATH`, the script appends one line
+  (`# added by the cecilia installer`) to your shell startup file (`~/.zshrc`, `~/.bashrc` on
+  Linux, `~/.bash_profile` on macOS, `~/.config/fish/conf.d/cecilia.fish`, or `~/.profile`). Set
+  `CECILIA_NO_MODIFY_PATH=1` to skip this.
+- **Pinning a version:** set `CECILIA_VERSION=0.46.0` to install a specific release.
 
-Other systems get a message pointing at `cargo binstall cecilia` or `cargo install`.
+Unsupported platforms are directed to `cargo binstall cecilia` or `cargo install`.
 
 ## macOS
 
-`Cecilia.app` opens the window; the `cecilia` command inside it (`Cecilia.app/Contents/MacOS/cecilia`,
-linked onto your `PATH` by the install script) starts the terminal interface
-unless you pass `--gui`. Files open from the command line (`cecilia --gui song.gp5`) or from
-inside the app; double-clicking a score in Finder does not open it in cecilia yet.
+Opening `Cecilia.app` launches the desktop window. The CLI binary inside it
+(`Cecilia.app/Contents/MacOS/cecilia`, linked onto `PATH` by the install script) starts the
+terminal UI unless you pass `--gui`. Open scores from the command line (`cecilia --gui song.gp5`)
+or inside the app; double-clicking scores in Finder is not wired up yet.
 
-The app is **not signed or notarized** (that needs a paid Apple developer account), so macOS
-Gatekeeper refuses a `.dmg` download at first:
+The app is **unsigned and unnotarized**, so macOS Gatekeeper blocks `.dmg` downloads on first
+launch. To allow it, either:
 
-- right-click `Cecilia.app`, choose **Open**, then **Open** again; or
-- `xattr -dr com.apple.quarantine /Applications/Cecilia.app`.
+- right-click `Cecilia.app`, select **Open**, and confirm **Open**; or
+- clear the quarantine flag: `xattr -dr com.apple.quarantine /Applications/Cecilia.app`.
 
-The install script does this for you. A Homebrew tap (`kjmcnamara1/cecilia`, with a cask for the
-app and a formula for the command only) is not available yet.
+The install script avoids this automatically. A Homebrew tap (`kjmcnamara1/cecilia`) is not
+published yet.
 
-The first time the tuner opens, macOS asks for microphone access.
+When you first open the tuner, macOS prompts for microphone permission.
 
 ## Linux
 
-- **Flatpak**: download `cecilia-vX.Y.Z.flatpak` from the release. The app ID is
-  `io.github.kjmcnamara1.cecilia`. It can read your home folder; its configuration lives in
-  `~/.var/app/io.github.kjmcnamara1.cecilia/config/cecilia`, and a SoundFont has to be somewhere
-  under your home directory; `:soundfont-install` downloads one into
-  `~/.var/app/io.github.kjmcnamara1.cecilia/data/cecilia/soundfonts`. Flathub is planned.
-- **Snap** (not available yet): `cecilia.gui` will be the window (and the desktop entry),
-  `cecilia` the terminal interface. A snap sees only your non-hidden home files and keeps its
-  configuration in `~/snap/cecilia/current/.config/cecilia` (and a SoundFont from
-  `:soundfont-install` in `~/snap/cecilia/current/.local/share/cecilia/soundfonts`).
-- **AppImage**: runs as it is. It does not add a menu entry by itself; an AppImage manager does.
-  Double-clicked from a file manager it starts the window; started from a terminal with no
-  arguments it starts the terminal interface.
-- **Arch, Debian/Ubuntu, Fedora**: the AUR packages, `.deb` and `.rpm` also install the desktop
-  entry, icon and file types.
+- **Flatpak:** install `cecilia-vX.Y.Z.flatpak` from the release (app ID
+  `io.github.kjmcnamara1.cecilia`). It can access your home directory, stores config in
+  `~/.var/app/io.github.kjmcnamara1.cecilia/config/cecilia`, and downloads SoundFonts from
+  `:soundfont-install` into `~/.var/app/io.github.kjmcnamara1.cecilia/data/cecilia/soundfonts`
+  (custom SoundFonts must also live under your home directory). Flathub submission is planned.
+- **Snap (not available yet):** `cecilia.gui` will launch the window and `cecilia` the terminal UI.
+  Config will live in `~/snap/cecilia/current/.config/cecilia` and SoundFonts in
+  `~/snap/cecilia/current/.local/share/cecilia/soundfonts`, with access limited to non-hidden files
+  in your home directory.
+- **AppImage:** runs directly without adding a menu entry (use an AppImage manager if you want
+  one). Launching from a file manager opens the window; launching from a terminal without arguments
+  opens the terminal UI.
+- **Arch, Debian/Ubuntu, Fedora:** the AUR packages, `.deb`, and `.rpm` install the desktop entry,
+  icon, and MIME types automatically.
 
-The window loads Vulkan or OpenGL at run time (`ui.renderer` falls back to the CPU renderer when
-there is no GPU, see [Renderer selection](https://github.com/kjmcnamara1/cecilia#renderer-selection) in the README).
+The GUI loads Vulkan or OpenGL at runtime and falls back to the CPU renderer if no GPU driver is
+available (see [Renderer selection](https://github.com/kjmcnamara1/cecilia#renderer-selection)).
 
 ## Nix and NixOS
 
-The repository is a Nix flake. It builds cecilia from source (there is no binary cache, so the
-first install compiles for a few minutes) and installs `cecilia`, `ceciliag`, the desktop entry,
-icon and file types. Flakes must be enabled: add `experimental-features = nix-command flakes` to
+The repository provides a Nix flake that builds cecilia from source (there is no binary cache, so
+the first build takes a few minutes) and installs `cecilia`, `ceciliag`, the desktop entry, icon,
+and MIME types. Enable flakes via `experimental-features = nix-command flakes` in
 `~/.config/nix/nix.conf` (or `/etc/nix/nix.conf`), or pass
-`--extra-experimental-features 'nix-command flakes'` to each command.
+`--extra-experimental-features 'nix-command flakes'` on the command line.
 
-Try it without installing:
+Run without installing:
 
 ```sh
 nix run github:kjmcnamara1/cecilia -- --gui song.gp5
 ```
 
-### With Nix on any Linux or macOS
-
-Install into your user profile:
+### Non-NixOS Linux and macOS
 
 ```sh
 nix profile add github:kjmcnamara1/cecilia            # latest main
-nix profile add github:kjmcnamara1/cecilia/vX.Y.Z     # a release tag (from the first release with the flake)
-nix profile upgrade cecilia                           # update later
+nix profile add github:kjmcnamara1/cecilia/vX.Y.Z     # specific release tag
+nix profile upgrade cecilia                           # update
 nix profile remove cecilia
 ```
 
-Older Nix versions only have `nix profile install`, which newer ones still accept.
+Older Nix versions use `nix profile install` instead of `add`.
 
-Outside NixOS the system's own GPU drivers cannot be loaded by Nix-built programs, so cecilia falls
-back to nixpkgs' Mesa: this covers AMD, Intel and software rendering. With NVIDIA's proprietary
-driver, run it through [nixGL](https://github.com/nix-community/nixGL)
-(`nixGL cecilia --gui`). For the desktop entry to show in your menu, `~/.nix-profile/share` must
-be in `XDG_DATA_DIRS` (the Nix installer sets this up for login shells).
+Outside NixOS, Nix binaries cannot load host GPU drivers directly and fall back to nixpkgs' Mesa
+(covering AMD, Intel, and software rendering). On proprietary NVIDIA drivers, wrap launch with
+[nixGL](https://github.com/nix-community/nixGL) (`nixGL cecilia --gui`). For desktop menu
+integration, ensure `~/.nix-profile/share` is in `XDG_DATA_DIRS`.
 
-### On NixOS
+### NixOS
 
-Add the flake as an input of your system flake and the package to your system:
+Add the flake input and install the package in your system configuration:
 
 ```nix
 # flake.nix
@@ -128,7 +124,7 @@ Add the flake as an input of your system flake and the package to your system:
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     cecilia.url = "github:kjmcnamara1/cecilia";   # or ".../cecilia/vX.Y.Z" for a release
-    cecilia.inputs.nixpkgs.follows = "nixpkgs";  # build against your nixpkgs
+    cecilia.inputs.nixpkgs.follows = "nixpkgs";   # build against your nixpkgs
   };
 
   outputs = { nixpkgs, cecilia, ... }: {
@@ -147,37 +143,42 @@ Add the flake as an input of your system flake and the package to your system:
 }
 ```
 
-then `sudo nixos-rebuild switch`. `nix flake update cecilia` followed by a rebuild updates it. The
-window uses the system's graphics drivers, so `hardware.graphics.enable = true;` must be set (desktop
-environments turn it on). Sound goes through ALSA, which PipeWire and PulseAudio both provide.
+Apply with `sudo nixos-rebuild switch`, and update with `nix flake update cecilia` followed by a
+rebuild. The GUI requires `hardware.graphics.enable = true;` (enabled by default in desktop
+environments), and audio uses ALSA (provided by PipeWire and PulseAudio).
 
-With Home Manager, put the same package in `home.packages` instead.
+For Home Manager, add the same package to `home.packages`.
 
-### Working on cecilia
+### Development shell
 
-`nix develop` in a checkout gives a shell with the Rust toolchain, clippy, rustfmt, mise and the
-libraries cecilia needs, so `cargo build`, `cargo test` and `mise run ci` work as described in the
-README.
+Running `nix develop` in a checkout provides the Rust toolchain, clippy, rustfmt, mise, and all
+system libraries needed for `cargo build`, `cargo test`, and `mise run ci`.
 
 ## Windows
 
-The release zip contains `cecilia.exe` (unzip, run `cecilia.exe --gui`). Scoop, Winget and
-Chocolatey are not available yet (their manifests are in `packaging/`). Use Windows Terminal for the
-terminal interface.
+- **Installer:** run `cecilia-win-Setup.exe` from the release for a per-user install that adds
+  `cecilia` to your `PATH` and supports automatic updates.
+- **Portable zip:** unzip the release archive and run `cecilia.exe --gui`.
+
+Because the binaries are unsigned, Windows SmartScreen may warn on first run; click **More info**
+and then **Run anyway**.
+
+Scoop, Winget, and Chocolatey packages are not published yet (manifests live in `packaging/`). Use
+Windows Terminal for the terminal UI.
 
 ## For maintainers
 
-The release workflow builds everything above from a `vX.Y.Z` tag; see "Releases" in `AGENTS.md`
-for the secrets and the one-time steps (the Homebrew tap, the Snap Store name, Flathub).
+The release workflow builds all channels from a `vX.Y.Z` tag. See the "Releases" section of
+`AGENTS.md` for required secrets and one-time channel setup (Homebrew tap, Snap Store registration,
+Flathub).
 
-A Flathub submission uses the same manifest as `packaging/flatpak/` with the `dir` source replaced
-by
+A Flathub submission uses the manifest in `packaging/flatpak/` with the `dir` source replaced by:
 
 ```yaml
 - type: git
   url: https://github.com/kjmcnamara1/cecilia.git
   tag: vX.Y.Z
-  commit: <the commit the tag points at>
+  commit: <tag-commit-sha>
 ```
 
-plus a `cargo-sources.json` made with `flatpak-cargo-generator.py Cargo.lock`.
+along with a `cargo-sources.json` generated via `flatpak-cargo-generator.py Cargo.lock`.

@@ -94,12 +94,12 @@ pub static OPTIONS: LazyLock<Vec<OptionSpec>> = LazyLock::new(|| {
         o(
             "ui.jk_moves_between_staves",
             Bool,
-            "j/k go on from the last row of a staff into the next staff.",
+            "Allow j/k to cross from the last row of one staff into the next.",
         ),
         o(
             "ui.lyrics_select_cursor",
             Bool,
-            "Going to a chant score's lyrics area puts the caret on the cursor's note.",
+            "Focus the current note when entering a chant score's lyrics editor.",
         ),
         o(
             "ui.completion_ignore_case",
@@ -119,22 +119,22 @@ pub static OPTIONS: LazyLock<Vec<OptionSpec>> = LazyLock::new(|| {
         o(
             "ui.picker_max_items",
             int(1, 50),
-            "The most candidates the command palette and pickers list at once.",
+            "Maximum candidates shown at once in the command palette and pickers.",
         ),
         o(
             "ui.frecency",
             Bool,
-            "Order command completion and the buffer, recent file and workspace pickers by how often and how lately each was used.",
+            "Rank command completion and buffer, recent-file, and workspace pickers by frequency and recency.",
         ),
         o(
             "ui.command_history_size",
             int(0, 10000),
-            "Command lines kept in the command history (0: no history).",
+            "Maximum entries kept in command history (0 disables history).",
         ),
         o(
             "ui.command_history_time",
             Choice(&["relative", "absolute"]),
-            "The command history shows when a line was run as how long ago, or as a date and time.",
+            "Format command history timestamps as relative age or absolute date and time.",
         ),
         o(
             "ui.progress_bar",
@@ -166,12 +166,12 @@ pub static OPTIONS: LazyLock<Vec<OptionSpec>> = LazyLock::new(|| {
         o(
             "ui.tracks_peek",
             float(0.0, 60.0),
-            "Seconds the tracks show after a track change while no tracks pane is shown (0: off).",
+            "Seconds to briefly display the tracks bar after switching tracks when the tracks pane is hidden (0 disables it).",
         ),
         o(
             "ui.auto_resize",
             Bool,
-            "Tracks panes follow the height their score needs, until resized by hand.",
+            "Automatically size the tracks pane to fit its tracks until manually resized.",
         ),
         o(
             "ui.equalize_on_close",
@@ -181,7 +181,7 @@ pub static OPTIONS: LazyLock<Vec<OptionSpec>> = LazyLock::new(|| {
         o(
             "ui.keep_files_in_new_view",
             Bool,
-            "A new view starts with the current files (off: the dashboard).",
+            "Populate new views with the current files instead of opening the dashboard.",
         ),
         o(
             "ui.workspace_autosave_on_quit",
@@ -238,12 +238,12 @@ pub static OPTIONS: LazyLock<Vec<OptionSpec>> = LazyLock::new(|| {
         o(
             "ui.focus_ring_width",
             float(0.0, 8.0),
-            "Thickness in pixels of the ring around the focused pane in the GUI (0: none).",
+            "GUI: thickness in pixels of the border around the focused pane (0 disables it).",
         ),
         o(
             "ui.focus_ring_color",
             Color,
-            "Color of the focus ring; empty: the current mode's color.",
+            "Color of the focus ring (empty uses the current mode's color).",
         ),
         o(
             "ui.lyrics_font",
@@ -268,12 +268,12 @@ pub static OPTIONS: LazyLock<Vec<OptionSpec>> = LazyLock::new(|| {
         o(
             "ui.renderer",
             Choice(RENDERERS),
-            "GUI only: the renderer. auto tries the GPU, then software, then cpu; cpu renders without any graphics API (slower), for machines with no GPU or driver; takes effect at the next start (CECILIA_RENDERER overrides it).",
+            "GUI: renderer backend. auto tries GPU, software, then CPU; cpu uses no graphics API (slower). Takes effect on restart (overridden by CECILIA_RENDERER).",
         ),
         o(
             "ui.auto_update",
             Choice(&["on", "ask", "notify", "off"]),
-            "A newer release, looked for at most once a day at startup: on downloads it and installs it when cecilia exits, ask asks first, notify only says so (and how to update), off never looks. Only the Windows installer's install updates itself; others treat on and ask as notify.",
+            "Check for updates at most once per day at startup: on downloads and installs on exit, ask prompts first, notify only informs you, off disables checks. Only the Windows installer self-updates; other installs treat on and ask as notify.",
         ),
         o(
             "ui.waveform_time_ticks",
@@ -298,7 +298,7 @@ pub static OPTIONS: LazyLock<Vec<OptionSpec>> = LazyLock::new(|| {
         o(
             "ui.sync_snap",
             float(0.0, 200.0),
-            "Sync mode: milliseconds a sync point may move to the strongest nearby onset (0: none).",
+            "Sync mode: maximum milliseconds to snap a sync point to the nearest audio onset (0 disables snapping).",
         ),
         o(
             "tabline.new_view",
@@ -338,7 +338,7 @@ pub static OPTIONS: LazyLock<Vec<OptionSpec>> = LazyLock::new(|| {
         o(
             "audio.soundfont",
             Str,
-            "SoundFont (.sf2) for MIDI playback; empty: one found in the usual folders (:soundfont-install downloads FluidR3_GM), else the built-in synth.",
+            "Path to a SoundFont (.sf2) for MIDI playback. When empty, searches standard directories (:soundfont-install downloads FluidR3_GM) or falls back to the built-in synth.",
         ),
         o(
             "audio.speed",
@@ -368,7 +368,7 @@ pub static OPTIONS: LazyLock<Vec<OptionSpec>> = LazyLock::new(|| {
         o(
             "swap.dir",
             Str,
-            "Where swap files go; empty: the XDG state directory.",
+            "Directory for swap files (empty uses the XDG state directory).",
         ),
         o(
             "notifications.anchor",
@@ -383,57 +383,57 @@ pub static OPTIONS: LazyLock<Vec<OptionSpec>> = LazyLock::new(|| {
         o(
             "notifications.info_timeout",
             float(0.0, 3600.0),
-            "Seconds an information card stays (0: until dismissed).",
+            "Seconds before info notifications auto-dismiss (0 keeps them until dismissed).",
         ),
         o(
             "notifications.error_timeout",
             float(0.0, 3600.0),
-            "Seconds an error card stays (0: until dismissed).",
+            "Seconds before error notifications auto-dismiss (0 keeps them until dismissed).",
         ),
         o(
             "notifications.max_visible",
             int(1, 20),
-            "Most cards shown at once; the rest are counted in a \"+N more\" line.",
+            "Maximum notification cards shown at once (overflow appears as \"+N more\").",
         ),
         o(
             "notifications.history_size",
             int(0, 10000),
-            "Notifications kept in the history picker (0: no history).",
+            "Maximum notifications kept in history (0 disables history).",
         ),
         o(
             "notifications.history_time",
             Choice(&["relative", "absolute"]),
-            "The history picker shows when a notification appeared as how long ago, or as a date and time.",
+            "Format notification history timestamps as relative age or absolute date and time.",
         ),
         o(
             "popups.opacity",
             float(0.0, 100.0),
-            "GUI: how opaque (percent) pickers, the palette and notification cards are (100: solid).",
+            "GUI: opacity percentage for pickers, palette, and notifications (100 is solid).",
         ),
         o(
             "popups.blur",
             float(0.0, 100.0),
-            "GUI: how far the page behind pickers, the palette and notification cards is blurred, in pixels (0: not blurred).",
+            "GUI: backdrop blur radius in pixels behind popups (0 disables blur).",
         ),
         o(
             "popups.shadow_opacity",
             float(0.0, 100.0),
-            "GUI: how dark (percent) the shadow under popups is (0: none).",
+            "GUI: shadow opacity percentage under popups (0 disables shadows).",
         ),
         o(
             "popups.shadow_blur",
             float(0.0, 80.0),
-            "GUI: how far the shadow under popups is blurred, in pixels.",
+            "GUI: shadow blur radius in pixels under popups.",
         ),
         o(
             "popups.shadow_offset",
             float(0.0, 40.0),
-            "GUI: how far the shadow under popups is pushed down, in pixels.",
+            "GUI: vertical shadow offset in pixels under popups.",
         ),
         o(
             "theme.preset",
             Str,
-            "The color theme: a built-in one or a file in the themes folder of the config folder.",
+            "Color theme name: a built-in preset or a file in the config directory's themes folder.",
         ),
         o(
             "theme.file",
@@ -443,22 +443,22 @@ pub static OPTIONS: LazyLock<Vec<OptionSpec>> = LazyLock::new(|| {
         o(
             "theme.track_colors",
             List(&ItemKind::Color),
-            "The colors of tracks 1, 2, ...; empty: the built-in palette.",
+            "Custom colors for tracks 1, 2, ... (empty uses the built-in palette).",
         ),
         o(
             "theme.voice_colors",
             List(&ItemKind::Color),
-            "The colors of voices 1, 2, ...; empty: the built-in palette.",
+            "Custom colors for voices 1, 2, ... (empty uses the built-in palette).",
         ),
         o(
             "theme.selection_opacity",
             float(0.0, 100.0),
-            "How opaque the Visual-mode selection is, in percent; default: the preset's.",
+            "Visual-mode selection opacity percentage (defaults to the theme preset).",
         ),
         o(
             "theme.cursor_opacity",
             float(0.0, 100.0),
-            "How opaque the edit cursor's shade is, in percent; default: the preset's.",
+            "Edit cursor shade opacity percentage (defaults to the theme preset).",
         ),
     ];
     v.extend(COLOR_NAMES.iter().map(|n| {

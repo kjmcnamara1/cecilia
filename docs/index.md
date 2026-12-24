@@ -1,5 +1,5 @@
 ---
-title: A keyboard-first editor for tab, notation and chant
+title: A keyboard-first editor for tab, notation, and chant
 template: home.html
 hide:
   - toc
